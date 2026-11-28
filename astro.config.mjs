@@ -41,8 +41,8 @@ export default defineConfig({
 	vite: {
 		plugins: [tailwindcss()],
 		build: {
-			// Mermaid's diagram engines are large but lazy-loaded, only on pages that contain a diagram.
-			chunkSizeWarningLimit: 2000,
+			// Mermaid's diagram engines and WebLLM (home-page chatbot, opened on demand) are large but lazy-loaded.
+			chunkSizeWarningLimit: 7000,
 		},
 	},
 	fonts: [

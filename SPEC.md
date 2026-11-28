@@ -34,7 +34,7 @@ These come from a review of top engineers' sites; see [docs/references.md](docs/
 - **Case studies over link lists.** Every project answers *problem → how it works → decisions → results → limitations*, enforced by the content schema.
 - **Two lanes of writing.** Polished posts sit alongside low-friction notes/TILs (Simon Willison, Hamel Husain, Julia Evans).
 - **Own your content (POSSE).** The site has RSS feeds and canonical URLs, and is the publication of record.
-- **Static, private and fast.** There is no server, no cookies and no third-party requests. Fonts are self-hosted and JavaScript is minimal.
+- **Static, private and fast.** There is no server, no cookies and no third-party requests until a reader opts in to the on-device chatbot ([ADR-0009](docs/adr/0009-on-device-chatbot-with-webllm.md)). Fonts are self-hosted and JavaScript is minimal.
 - **Boring to operate.** The toolchain is pinned, dependencies stay few, and quality gates run on every PR, with decisions recorded as ADRs.
 
 ## 4. Information architecture
@@ -107,7 +107,7 @@ The schemas live in [`src/content.config.ts`](src/content.config.ts). A content 
     | Muted text | 6.1:1 | 7.4:1 |
 
 - **Responsiveness.** No horizontal page overflow at 360, 390, 768 or 1280 px. Wide diagrams scroll inside their own container.
-- **Privacy.** No cookies, analytics, embeds or third-party requests. Fonts (Inter, JetBrains Mono; OFL) are self-hosted.
+- **Privacy.** No cookies, analytics, embeds or third-party requests, except the optional on-device chatbot, which downloads its model from Hugging Face only after the reader presses "Start chat" ([ADR-0009](docs/adr/0009-on-device-chatbot-with-webllm.md)). Fonts (Inter, JetBrains Mono; OFL) are self-hosted.
 - **Reproducibility.**
   - Node is pinned in `.nvmrc` (24, which satisfies Astro's `>=22.23.4`) and dependencies by `package-lock.json`.
   - Builds need no network access and no secrets.

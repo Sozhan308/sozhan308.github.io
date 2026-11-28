@@ -1,0 +1,100 @@
+---
+import { CHAT, SITE } from '../site.config';
+import Icon from './Icon.astro';
+
+const config = { siteName: SITE.name, model: CHAT.model, fallbackModel: CHAT.fallbackModel, downloadSize: CHAT.downloadSize };
+const iconButton = 'text-muted hover:text-fg hover:bg-surface inline-flex size-8 items-center justify-center rounded-md';
+---
+
+<div class="no-print" data-chatbot data-config={JSON.stringify(config)}>
+	<button
+		type="button"
+		data-chat-toggle
+		aria-expanded="false"
+		aria-controls="chat-panel"
+		class="bg-accent text-bg fixed right-4 bottom-4 z-40 inline-flex size-12 items-center justify-center rounded-full shadow-lg hover:opacity-90"
+	>
+		<Icon name="chat" size={22} />
+		<span class="sr-only">Ask an AI about {SITE.name} and this site</span>
+	</button>
+
+	<section
+		id="chat-panel"
+		data-chat-panel
+		role="dialog"
+		aria-label={`Ask about ${SITE.name}`}
+		hidden
+		class="bg-bg border-line fixed right-4 bottom-4 z-40 flex h-[min(34rem,calc(100dvh-2rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border shadow-2xl"
+	>
+		<header class="border-line flex items-center gap-2 border-b px-4 py-2.5">
+			<div class="mr-auto">
+				<h2 class="text-sm font-semibold">Ask about {SITE.name}</h2>
+				<p class="text-muted text-xs">AI that runs in your browser</p>
+			</div>
+			<button type="button" data-chat-reset class={iconButton} aria-label="Clear conversation">
+				<Icon name="reset" size={15} />
+			</button>
+			<button type="button" data-chat-close class={iconButton} aria-label="Close chat">
+				<Icon name="close" size={15} />
+			</button>
+		</header>
+
+		<div data-chat-log role="log" aria-live="polite" class="flex min-h-28 flex-1 flex-col gap-3 overflow-y-auto p-4">
+			<div class="bg-surface border-line max-w-[90%] rounded-lg border px-3 py-2 text-sm leading-relaxed">
+				Hi! Ask me about {SITE.name}'s projects, writing, notes or experience. I only know what is on this site, and as a
+				small AI model I can make mistakes.
+			</div>
+		</div>
+
+		<div data-chat-setup class="border-line space-y-3 border-t p-4">
+			<p data-chat-status class="text-muted text-xs leading-relaxed" role="status"></p>
+			<progress data-chat-progress hidden max="1" value="0" class="accent-accent h-2 w-full"></progress>
+			<button
+				type="button"
+				data-chat-start
+				hidden
+				class="bg-accent text-bg w-full rounded-md px-3 py-2 text-sm font-medium hover:opacity-90"
+			>
+				Start chat
+			</button>
+		</div>
+
+		<div data-chat-suggestions hidden class="flex flex-wrap gap-2 px-4 pb-2">
+			{
+				CHAT.suggestions.map((question) => (
+					<button
+						type="button"
+						data-chat-suggestion
+						class="border-line hover:border-accent hover:text-accent rounded-full border px-3 py-1 text-xs"
+					>
+						{question}
+					</button>
+				))
+			}
+		</div>
+
+		<form data-chat-form class="border-line flex items-center gap-2 border-t p-3">
+			<label class="sr-only" for="chat-input">Your question</label>
+			<input
+				id="chat-input"
+				data-chat-input
+				type="text"
+				autocomplete="off"
+				maxlength="300"
+				disabled
+				placeholder="Start the chat to ask a question"
+				class="border-line bg-bg focus:border-accent min-w-0 flex-1 rounded-md border px-3 py-2 text-sm disabled:opacity-60"
+			/>
+			<button type="submit" data-chat-send disabled class="bg-accent text-bg inline-flex size-9 items-center justify-center rounded-md disabled:opacity-40" aria-label="Send">
+				<Icon name="send" size={15} />
+			</button>
+			<button type="button" data-chat-stop hidden class="border-line hover:bg-surface inline-flex size-9 items-center justify-center rounded-md border" aria-label="Stop generating">
+				<Icon name="stop" size={18} />
+			</button>
+		</form>
+	</section>
+</div>
+
+<script>
+	import '../scripts/chatbot.ts';
+</script>

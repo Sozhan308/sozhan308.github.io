@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import profile from '../assets/images/profile.jpg';
+import Chatbot from '../components/Chatbot.astro';
 import EntryList from '../components/EntryList.astro';
 import Icon from '../components/Icon.astro';
 import ProjectCard from '../components/ProjectCard.astro';
@@ -78,4 +79,5 @@ const jsonLd = {
 
 	<SectionHeading title="Notes" href="/notes/" linkLabel="All notes" />
 	{notes.length > 0 ? <EntryList entries={notes} /> : <p class="text-muted py-3">No notes yet.</p>}
+	<Chatbot />
 </BaseLayout>

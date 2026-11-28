@@ -46,10 +46,11 @@ There is no server, database or runtime. Everything is static files on GitHub Pa
 │   │   ├── writing/ notes/ projects/    # index.astro + [...slug].astro (+ rss.xml.ts)
 │   │   ├── tags/                        # index.astro + [tag].astro
 │   │   ├── og/[...route].png.ts         # Build-time OG images
-│   │   └── rss.xml.ts, llms.txt.ts, robots.txt.ts
+│   │   └── rss.xml.ts, llms.txt.ts, robots.txt.ts, chat-knowledge.json.ts
 │   ├── layouts/              # BaseLayout (shell), EntryLayout (posts/notes), ProjectLayout, PageLayout (md pages)
 │   ├── components/           # BaseHead (SEO + theme init), Header, Footer, ThemeToggle, cards, lists, Icon
-│   ├── lib/                  # content.ts (queries, slugs, drafts), feed.ts (RSS), og.ts (satori renderer)
+│   ├── lib/                  # content.ts (queries, slugs, drafts), feed.ts (RSS), og.ts (satori renderer), chat-knowledge.ts + chat-retrieval.ts (chatbot)
+│   ├── scripts/              # chatbot.ts (home-page WebLLM chat) and chat-worker.ts
 │   ├── styles/global.css     # Tailwind v4 + typography, theme tokens, prose/Mermaid/Pagefind styling
 │   └── assets/               # fonts (Inter, JetBrains Mono + OFL licences), profile photo
 ├── public/favicon.svg
@@ -99,6 +100,9 @@ There is no server, database or runtime. Everything is static files on GitHub Pa
 | Mermaid lazy-loader | every page | about 2.5 KB gz; imports Mermaid only if `.mermaid` exists |
 | Mermaid engine + diagram types | pages with diagrams | over 1 MB, lazy chunks |
 | Pagefind Component UI | every page (production only) | loads its index on demand |
+| Chatbot button and dialog | home page | about 4 KB gz; loads WebLLM only when opened |
+| WebLLM library + worker | home page, after the chat is opened | about 6 MB each, lazy chunks |
+| Model weights (Hugging Face) | after "Start chat" | about 1 GB, cached by the browser |
 
 No UI framework (React/Vue/Svelte) is used.
 
@@ -120,5 +124,6 @@ No UI framework (React/Vue/Svelte) is used.
 | OG text not wrapping | satori sizes flex children to content | Explicit `width` on text nodes |
 | Mermaid labels tiny | `useMaxWidth` plus CSS `max-width: 100%` and flex shrink | `useMaxWidth: false`, `max-width: none`, `flex-shrink: 0`, `justify-content: safe center` |
 | Search excerpts showing diagram source | Pagefind indexes `pre.mermaid` text | `--exclude-selectors pre.mermaid` |
-| Build warning about chunks over 500 kB | Mermaid's lazily loaded engines | `vite.build.chunkSizeWarningLimit: 2000` |
+| Build warning about chunks over 500 kB | Mermaid's and WebLLM's lazily loaded chunks | `vite.build.chunkSizeWarningLimit: 7000` |
+| Chatbot does not start | No WebGPU, or an MLC model id missing from WebLLM's prebuilt list | Use a browser with WebGPU; keep `CHAT.model` in sync with the installed `@mlc-ai/web-llm` version |
 | `>=` shown as "≥" in code | JetBrains Mono ligatures; Expressive Code's `all: unset` drops inherited settings | `font-variant-ligatures: none` on code, plus a higher-specificity rule for `.expressive-code pre > code` |

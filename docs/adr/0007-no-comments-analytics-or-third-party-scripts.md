@@ -1,6 +1,6 @@
 # ADR-0007: No comments, analytics or third-party scripts by default
 
-- **Status:** Accepted, 2026-11-28
+- **Status:** Accepted, 2026-11-28. Partly narrowed by [ADR-0009](0009-on-device-chatbot-with-webllm.md): the home-page chatbot contacts Hugging Face, but only after the reader starts it.
 
 ## Context
 
