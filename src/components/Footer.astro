@@ -1,0 +1,50 @@
+---
+import { SITE, SOCIALS } from '../site.config';
+import Icon, { type IconName } from './Icon.astro';
+
+const iconFor: Record<string, IconName> = { GitHub: 'github', LinkedIn: 'linkedin', X: 'x', Bluesky: 'bluesky' };
+const links = [
+	{ href: '/now/', label: 'Now' },
+	{ href: '/uses/', label: 'Uses' },
+	{ href: '/resume/', label: 'Resume' },
+	{ href: '/tags/', label: 'Tags' },
+	{ href: '/rss.xml', label: 'RSS' },
+	{ href: SITE.repo, label: 'Source' },
+];
+---
+
+<footer class="no-print border-line mt-16 border-t">
+	<div class="text-muted mx-auto flex max-w-3xl flex-col gap-4 px-5 py-8 text-sm sm:flex-row sm:items-center sm:justify-between">
+		<ul class="flex flex-wrap gap-x-4 gap-y-1">
+			{
+				links.map(({ href, label }) => (
+					<li>
+						<a href={href} class="hover:text-fg">
+							{label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+		<ul class="flex items-center gap-1">
+			{
+				SOCIALS.map(({ href, label }) => (
+					<li>
+						<a href={href} class="hover:text-fg hover:bg-surface inline-flex size-9 items-center justify-center rounded-md" rel="me">
+							<Icon name={iconFor[label] ?? 'external'} label={label} />
+						</a>
+					</li>
+				))
+			}
+			<li>
+				<a href={`mailto:${SITE.email}`} class="hover:text-fg hover:bg-surface inline-flex size-9 items-center justify-center rounded-md">
+					<Icon name="mail" label="Email" />
+				</a>
+			</li>
+		</ul>
+	</div>
+	<p class="text-muted mx-auto max-w-3xl px-5 pb-8 text-xs">
+		© {new Date().getFullYear()}
+		{SITE.name}. Built with <a href="https://astro.build" class="hover:text-fg underline">Astro</a>.
+	</p>
+</footer>

@@ -1,0 +1,88 @@
+---
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import { SITE } from '../site.config';
+
+export interface Props {
+	title?: string;
+	description?: string;
+	/** Site-relative path of the social preview image. */
+	image?: string;
+	type?: 'website' | 'article';
+	publishedTime?: Date;
+	modifiedTime?: Date;
+	jsonLd?: Record<string, unknown>;
+	/** For pages that must not be indexed (e.g. 404): emits robots noindex and no canonical URL. */
+	noindex?: boolean;
+}
+
+const {
+	title,
+	description = SITE.description,
+	image = '/og/default.png',
+	type = 'website',
+	publishedTime,
+	modifiedTime,
+	jsonLd,
+	noindex = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title} · ${SITE.name}` : SITE.title;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = new URL(image, Astro.site);
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="author" content={SITE.name} />
+<meta name="generator" content={Astro.generator} />
+{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="alternate" type="application/rss+xml" title={`${SITE.name}: writing and notes`} href="/rss.xml" />
+
+<Font cssVariable="--font-inter" preload />
+<Font cssVariable="--font-jetbrains-mono" />
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={SITE.locale} />
+{!noindex && <meta property="og:url" content={canonicalUrl} />}
+<meta property="og:title" content={title ?? SITE.title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+{publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+{modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content={SITE.twitterHandle} />
+<meta name="twitter:creator" content={SITE.twitterHandle} />
+
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+<!-- Set the theme before first paint to avoid a flash of the wrong colours. -->
+<script is:inline>
+	(() => {
+		let theme = null;
+		try {
+			theme = localStorage.getItem('theme');
+		} catch {}
+		if (theme !== 'light' && theme !== 'dark') {
+			theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+		}
+		document.documentElement.dataset.theme = theme;
+	})();
+</script>
+
+{
+	// The Pagefind bundle only exists after `npm run build`, so search is production-only.
+	import.meta.env.PROD && (
+		<>
+			<link rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />
+			<script is:inline type="module" src="/pagefind/pagefind-component-ui.js" />
+		</>
+	)
+}

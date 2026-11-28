@@ -1,0 +1,41 @@
+---
+import ProjectCard from '../../components/ProjectCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects } from '../../lib/content';
+import { CONTRIBUTIONS } from '../../site.config';
+
+const projects = await getProjects();
+---
+
+<BaseLayout title="Projects" description="Engineering case studies of things I've built, plus my open-source contributions.">
+	<h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Projects</h1>
+	<p class="text-muted mt-3">
+		Things I've built, written up as short case studies: the problem, how it works, the decisions behind it and what I'd
+		do next.
+	</p>
+
+	<div class="mt-8 grid gap-4 sm:grid-cols-2">
+		{projects.map((project) => <ProjectCard project={project} headingLevel="h2" />)}
+	</div>
+
+	<h2 id="open-source" class="mt-16 text-xl font-semibold tracking-tight">Open-source contributions</h2>
+	<p class="text-muted mt-2">
+		Most of my upstream work is CI/CD and build automation: making other projects' pipelines faster, safer and easier to
+		maintain.
+	</p>
+	<ul class="divide-line mt-4 divide-y">
+		{
+			CONTRIBUTIONS.map(({ repo, url, summary, year }) => (
+				<li class="flex flex-col gap-0.5 py-3 sm:flex-row sm:gap-6">
+					<span class="text-muted shrink-0 text-sm tabular-nums sm:w-12">{year}</span>
+					<span class="sm:w-60 sm:shrink-0">
+						<a href={url} class="font-mono text-sm">
+							{repo}
+						</a>
+					</span>
+					<span class="text-muted text-sm">{summary}</span>
+				</li>
+			))
+		}
+	</ul>
+</BaseLayout>

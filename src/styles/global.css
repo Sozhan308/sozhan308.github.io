@@ -1,0 +1,154 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+/* Dark mode follows html[data-theme], set before first paint by the inline script in BaseHead. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Colour tokens. Contrast against the background (WCAG AA needs 4.5:1):
+ *   light: text 15.8:1, accent 6.5:1, muted 6.1:1
+ *   dark:  text 15.3:1, accent 8.0:1, muted 7.4:1
+ */
+:root {
+	--site-bg: #ffffff;
+	--site-surface: #f6f8fa;
+	--site-fg: #1f2328;
+	--site-muted: #59636e;
+	--site-accent: #3451d1;
+	--site-line: #e5e7eb;
+	color-scheme: light;
+}
+
+[data-theme='dark'] {
+	--site-bg: #0f1216;
+	--site-surface: #161b22;
+	--site-fg: #e4e8ee;
+	--site-muted: #9aa3ae;
+	--site-accent: #8ea4ff;
+	--site-line: #262c34;
+	color-scheme: dark;
+}
+
+@theme inline {
+	--font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+	--font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+	--color-bg: var(--site-bg);
+	--color-surface: var(--site-surface);
+	--color-fg: var(--site-fg);
+	--color-muted: var(--site-muted);
+	--color-accent: var(--site-accent);
+	--color-line: var(--site-line);
+}
+
+@layer base {
+	html {
+		@apply bg-bg text-fg antialiased;
+		font-family: var(--font-sans);
+	}
+
+	a {
+		@apply underline-offset-4;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--site-accent);
+		outline-offset: 2px;
+		border-radius: 2px;
+	}
+
+	::selection {
+		background: color-mix(in srgb, var(--site-accent) 25%, transparent);
+	}
+
+	/* JetBrains Mono ligatures turn ">=" into "≥"; code should show exactly what you type. */
+	code,
+	kbd,
+	pre,
+	samp {
+		font-variant-ligatures: none;
+	}
+}
+
+/* Unlayered so it beats the typography plugin: prose colours come from the theme tokens. */
+.prose {
+	--tw-prose-body: var(--site-fg);
+	--tw-prose-headings: var(--site-fg);
+	--tw-prose-lead: var(--site-muted);
+	--tw-prose-links: var(--site-accent);
+	--tw-prose-bold: var(--site-fg);
+	--tw-prose-counters: var(--site-muted);
+	--tw-prose-bullets: var(--site-muted);
+	--tw-prose-hr: var(--site-line);
+	--tw-prose-quotes: var(--site-fg);
+	--tw-prose-quote-borders: var(--site-line);
+	--tw-prose-captions: var(--site-muted);
+	--tw-prose-code: var(--site-fg);
+	--tw-prose-th-borders: var(--site-line);
+	--tw-prose-td-borders: var(--site-line);
+	max-width: none;
+}
+
+.prose :where(code):not(:where(pre code)) {
+	@apply bg-surface rounded px-1.5 py-0.5 font-normal;
+	font-size: 0.875em;
+}
+
+.prose :where(code):not(:where(pre code))::before,
+.prose :where(code):not(:where(pre code))::after {
+	content: none;
+}
+
+.prose :where(h2, h3) {
+	scroll-margin-top: 1.5rem;
+}
+
+/* Expressive Code resets `pre > code` with `all: unset`; re-disable ligatures with higher specificity. */
+:root .expressive-code pre > code {
+	font-variant-ligatures: none;
+}
+
+/* Mermaid diagrams are rendered client-side into pre.mermaid. "safe center" keeps wide diagrams scrollable. */
+.prose pre.mermaid {
+	@apply bg-surface border-line text-fg flex overflow-x-auto rounded-lg border p-4;
+	justify-content: safe center;
+}
+
+/* Keep labels legible: show diagrams at natural size and let the container scroll on small screens. */
+.prose pre.mermaid svg {
+	max-width: none;
+	height: auto;
+	flex-shrink: 0;
+}
+
+/* Blockquotes here are asides and disclaimers, not quotations: drop the typographic quote marks. */
+.prose blockquote p:first-of-type::before,
+.prose blockquote p:last-of-type::after {
+	content: none;
+}
+
+/* Pagefind Component UI is style-isolated; it can only be themed through --pf-* variables. */
+:root {
+	--pf-font: var(--font-sans);
+	--pf-text: var(--site-fg);
+	--pf-text-secondary: var(--site-muted);
+	--pf-text-muted: var(--site-muted);
+	--pf-background: var(--site-bg);
+	--pf-border: var(--site-line);
+	--pf-border-focus: var(--site-accent);
+	--pf-hover: var(--site-surface);
+	--pf-mark: var(--site-fg);
+	--pf-outline-focus: var(--site-accent);
+	--pf-skeleton: var(--site-surface);
+	--pf-skeleton-shine: var(--site-line);
+}
+
+[data-theme='dark'] {
+	--pf-scroll-shadow: rgba(255, 255, 255, 0.1);
+	--pf-modal-backdrop: rgba(0, 0, 0, 0.7);
+}
+
+@media print {
+	.no-print {
+		display: none !important;
+	}
+}

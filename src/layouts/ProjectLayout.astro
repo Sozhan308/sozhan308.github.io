@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import Icon from '../components/Icon.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import TagList from '../components/TagList.astro';
+import { type ProjectEntry, ogImageUrl } from '../lib/content';
+import { SITE } from '../site.config';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+	project: ProjectEntry;
+}
+
+const { project } = Astro.props;
+const { title, summary, problem, outcome, stack, tags, status, startDate, repo, demo, cover, coverAlt } = project.data;
+const sourceUrl = project.filePath ? `${SITE.repo}/blob/main/${project.filePath}` : SITE.repo;
+const started = startDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' });
+---
+
+<BaseLayout title={title} description={summary} image={ogImageUrl(project)} type="article">
+	<article>
+		<header class="mb-8">
+			<a href="/projects/" class="text-muted hover:text-fg text-sm no-underline">← Projects</a>
+			<div class="mt-4 flex flex-wrap items-center gap-3">
+				<StatusBadge status={status} />
+				<span class="text-muted text-sm">Started {started}</span>
+			</div>
+			<h1 class="mt-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl" data-pagefind-meta="title">{title}</h1>
+			<p class="text-muted mt-3 text-lg">{summary}</p>
+			<div class="no-print mt-5 flex flex-wrap gap-2 text-sm">
+				{
+					repo && (
+						<a href={repo} class="border-line hover:border-accent inline-flex items-center gap-2 rounded-md border px-3 py-1.5 no-underline">
+							<Icon name="github" size={16} /> Source code
+						</a>
+					)
+				}
+				{
+					demo && (
+						<a href={demo} class="border-line hover:border-accent inline-flex items-center gap-2 rounded-md border px-3 py-1.5 no-underline">
+							<Icon name="external" size={16} /> Live demo
+						</a>
+					)
+				}
+			</div>
+		</header>
+
+		<dl class="border-line bg-surface mb-10 grid gap-4 rounded-xl border p-5 text-sm sm:grid-cols-[8rem_1fr]">
+			<dt class="text-muted font-medium">Problem</dt>
+			<dd>{problem}</dd>
+			<dt class="text-muted font-medium">Outcome</dt>
+			<dd>{outcome}</dd>
+			<dt class="text-muted font-medium">Stack</dt>
+			<dd>
+				<ul class="flex flex-wrap gap-1.5">
+					{stack.map((item) => <li class="bg-bg border-line rounded-md border px-2 py-0.5 font-mono text-xs">{item}</li>)}
+				</ul>
+			</dd>
+		</dl>
+
+		{cover && <Image src={cover} alt={coverAlt ?? ''} class="border-line mb-10 rounded-xl border" />}
+
+		<div class="prose" data-pagefind-body>
+			<slot />
+		</div>
+
+		<footer class="no-print border-line text-muted mt-12 flex flex-wrap items-center justify-between gap-4 border-t pt-6 text-sm">
+			<TagList tags={tags} />
+			<a href={sourceUrl} class="hover:text-fg">View source</a>
+		</footer>
+	</article>
+</BaseLayout>

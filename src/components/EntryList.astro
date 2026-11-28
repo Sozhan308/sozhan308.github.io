@@ -1,0 +1,29 @@
+---
+import { type DatedEntry, entryUrl, formatDate } from '../lib/content';
+
+interface Props {
+	entries: DatedEntry[];
+	showDescription?: boolean;
+}
+
+const { entries, showDescription = false } = Astro.props;
+---
+
+<ul class="divide-line divide-y">
+	{
+		entries.map((entry) => (
+			<li class="flex flex-col gap-0.5 py-3 sm:flex-row sm:gap-6">
+				<time datetime={entry.data.pubDate.toISOString()} class="text-muted shrink-0 pt-0.5 text-sm tabular-nums sm:w-28">
+					{formatDate(entry.data.pubDate)}
+				</time>
+				<div>
+					<a href={entryUrl(entry)} class="hover:text-accent font-medium no-underline">
+						{entry.data.title}
+					</a>
+					{entry.data.draft && <span class="ml-2 rounded bg-amber-200 px-1.5 text-xs text-amber-900">draft</span>}
+					{showDescription && <p class="text-muted mt-1 text-sm">{entry.data.description}</p>}
+				</div>
+			</li>
+		))
+	}
+</ul>

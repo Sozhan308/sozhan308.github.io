@@ -1,0 +1,29 @@
+---
+import BaseHead, { type Props as HeadProps } from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+
+type Props = HeadProps;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead {...Astro.props} />
+		<slot name="head" />
+	</head>
+	<body class="flex min-h-dvh flex-col">
+		<a
+			href="#main"
+			class="bg-accent sr-only rounded-md px-3 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+		>
+			Skip to content
+		</a>
+		<Header />
+		<main id="main" class="mx-auto w-full max-w-3xl flex-1 px-5 py-10">
+			<slot />
+		</main>
+		<Footer />
+		{import.meta.env.PROD && <pagefind-modal />}
+	</body>
+</html>

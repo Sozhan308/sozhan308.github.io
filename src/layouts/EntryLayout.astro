@@ -1,0 +1,79 @@
+---
+import { Image } from 'astro:assets';
+import TagList from '../components/TagList.astro';
+import { type DatedEntry, formatDate, ogImageUrl, readingMinutes } from '../lib/content';
+import { SITE } from '../site.config';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+	entry: DatedEntry;
+}
+
+const { entry } = Astro.props;
+const { title, description, pubDate, updatedDate, tags, draft } = entry.data;
+const heroImage = entry.collection === 'writing' ? entry.data.heroImage : undefined;
+const heroImageAlt = entry.collection === 'writing' ? (entry.data.heroImageAlt ?? '') : '';
+const section = entry.collection === 'writing' ? { href: '/writing/', label: 'Writing' } : { href: '/notes/', label: 'Notes' };
+const sourceUrl = entry.filePath ? `${SITE.repo}/blob/main/${entry.filePath}` : SITE.repo;
+const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'BlogPosting',
+	headline: title,
+	description,
+	datePublished: pubDate.toISOString(),
+	dateModified: (updatedDate ?? pubDate).toISOString(),
+	author: { '@type': 'Person', name: SITE.name, url: Astro.site?.toString() },
+	image: new URL(ogImageUrl(entry), Astro.site).toString(),
+	url: canonical,
+	keywords: tags.join(', '),
+};
+---
+
+<BaseLayout
+	title={title}
+	description={description}
+	image={ogImageUrl(entry)}
+	type="article"
+	publishedTime={pubDate}
+	modifiedTime={updatedDate}
+	jsonLd={jsonLd}
+>
+	<article>
+		<header class="mb-8">
+			<a href={section.href} class="text-muted hover:text-fg text-sm no-underline">← {section.label}</a>
+			<h1 class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl" data-pagefind-meta="title">{title}</h1>
+			<p class="text-muted mt-3 text-lg">{description}</p>
+			<div class="text-muted mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+				<time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+				{
+					updatedDate && (
+						<span>
+							· Updated <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
+						</span>
+					)
+				}
+				<span>· {readingMinutes(entry.body)} min read</span>
+				{draft && <span class="rounded bg-amber-200 px-1.5 text-xs text-amber-900">draft</span>}
+			</div>
+			<div class="mt-4"><TagList tags={tags} /></div>
+		</header>
+
+		{heroImage && <Image src={heroImage} alt={heroImageAlt} class="border-line mb-8 rounded-xl border" />}
+
+		<div class="prose" data-pagefind-body>
+			<slot />
+		</div>
+
+		<footer class="no-print border-line text-muted mt-12 flex flex-wrap justify-between gap-4 border-t pt-6 text-sm">
+			<a href={section.href} class="hover:text-fg">← All {section.label.toLowerCase()}</a>
+			<span>
+				<a href={sourceUrl} class="hover:text-fg">View source</a> ·
+				<a href={`${SITE.repo}/issues/new?title=${encodeURIComponent(`Re: ${title}`)}`} class="hover:text-fg">
+					Discuss or report an issue
+				</a>
+			</span>
+		</footer>
+	</article>
+</BaseLayout>

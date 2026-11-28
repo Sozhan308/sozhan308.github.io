@@ -1,0 +1,39 @@
+{
+  "name": "sozhan308-github-io",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Source for sozhan308.github.io: Sozhan Natarajan's portfolio and technical writing, built with Astro.",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist --exclude-selectors pre.mermaid",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test \"scripts/*.test.mjs\"",
+    "validate": "node scripts/check-links.mjs dist https://sozhan308.github.io",
+    "new": "node scripts/new-entry.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.6",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "astro-expressive-code": "^0.44.4",
+    "astro-mermaid": "^2.2.1",
+    "mermaid": "^12.4.0",
+    "satori": "^0.63.2",
+    "sharp": "^0.35.5",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "pagefind": "^1.6.0",
+    "typescript": "^6.0.3"
+  }
+}

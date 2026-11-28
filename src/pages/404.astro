@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" description="This page doesn't exist." noindex>
+	<div class="py-16 text-center">
+		<p class="text-accent text-6xl font-bold tracking-tighter">404</p>
+		<h1 class="mt-4 text-2xl font-semibold">Page not found</h1>
+		<p class="text-muted mt-3">That page doesn't exist, or it has moved.</p>
+		<p class="text-muted mt-6">
+			Try the <a href="/" class="text-accent">home page</a>, <a href="/projects/" class="text-accent">projects</a>,
+			<a href="/writing/" class="text-accent">writing</a> or <a href="/notes/" class="text-accent">notes</a>.
+		</p>
+	</div>
+</BaseLayout>

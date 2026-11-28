@@ -1,0 +1,18 @@
+---
+title: Battery Monitor Service
+summary: A small Python Windows service that puts a laptop to sleep whenever it is running unplugged.
+problem: I wanted a laptop to go to sleep automatically as soon as it is unplugged, without relying on power-plan timeouts.
+outcome: A Windows service that starts at boot, checks the battery's charging state every two seconds through WMI, and suspends the machine when it isn't charging.
+stack: [Python, pywin32, WMI, Windows services]
+tags: [python, automation, windows]
+status: archived
+startDate: 2024-10-20
+order: 5
+repo: https://github.com/Sozhan308/MonitorLaptopBattery
+---
+
+## How it works
+
+- The script subclasses pywin32's `ServiceFramework`, so Windows manages it as `BatteryMonitorService`. You install, start and stop it with `python battery_monitor_service.py install|start|stop`.
+- Every two seconds it queries `Win32_Battery` through WMI. `BatteryStatus == 2` means the laptop is charging.
+- When the laptop isn't charging, the service writes a message to the Windows event log and calls `SetSuspendState` in `powrprof.dll` to put it to sleep.
