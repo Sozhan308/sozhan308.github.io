@@ -61,7 +61,7 @@ const imageUrl = new URL(image, Astro.site);
 <meta name="twitter:site" content={SITE.twitterHandle} />
 <meta name="twitter:creator" content={SITE.twitterHandle} />
 
-{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
 
 <!-- Set the theme before first paint to avoid a flash of the wrong colours. -->
 <script is:inline>

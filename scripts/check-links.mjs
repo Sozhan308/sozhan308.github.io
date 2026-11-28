@@ -37,11 +37,24 @@ function candidates(pathname) {
 	return [path, `${path}/index.html`, `${path}.html`];
 }
 
-const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const COMMENT = /<!--[\s\S]*?-->/g;
+const SCRIPT_TEXT = /(<(script|style|textarea|title)\b[^>]*>)[\s\S]*?(<\/\2>)/gi;
+const START_TAG = /<([a-z][^\s/>]*)((?:\s+[^\s"'>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*\/?>/gi;
+const TAG_ATTRIBUTE = /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 
-function hasAnchor(html, id) {
-	const value = escapeRegExp(id);
-	return new RegExp(`\\sid="${value}"`).test(html) || new RegExp(`<a\\s[^>]*\\bname="${value}"`).test(html);
+/** Every id (and <a name>) declared on a real element; text, comments and script contents are skipped. */
+function anchorIds(html) {
+	const ids = new Set();
+	const markup = html.replace(COMMENT, '').replace(SCRIPT_TEXT, '$1$3');
+	for (const [, tag, attributes] of markup.matchAll(START_TAG)) {
+		for (const [, name, ...values] of attributes.matchAll(TAG_ATTRIBUTE)) {
+			const key = name.toLowerCase();
+			if (key === 'id' || (key === 'name' && tag.toLowerCase() === 'a')) {
+				ids.add((values.find((v) => v !== undefined) ?? '').replaceAll('&amp;', '&'));
+			}
+		}
+	}
+	return ids;
 }
 
 /** Resolve a raw attribute value to a same-site URL, or null if it points elsewhere. */
@@ -65,6 +78,11 @@ export async function findBrokenLinks(distDir, { site } = {}) {
 		if (!htmlCache.has(file)) htmlCache.set(file, await readFile(join(distDir, file), 'utf8'));
 		return htmlCache.get(file);
 	};
+	const anchorCache = new Map();
+	const readAnchors = async (file) => {
+		if (!anchorCache.has(file)) anchorCache.set(file, anchorIds(await readHtml(file)));
+		return anchorCache.get(file);
+	};
 
 	const broken = [];
 	let checked = 0;
@@ -82,7 +100,7 @@ export async function findBrokenLinks(distDir, { site } = {}) {
 				continue;
 			}
 			const fragment = decodeURIComponent(url.hash.slice(1));
-			if (fragment && target.endsWith('.html') && !hasAnchor(await readHtml(target), fragment)) {
+			if (fragment && target.endsWith('.html') && !(await readAnchors(target)).has(fragment)) {
 				broken.push({ page: file, link: raw, reason: `no element with id "${fragment}"` });
 			}
 		}

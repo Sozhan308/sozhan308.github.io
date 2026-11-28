@@ -148,6 +148,18 @@
 }
 
 @media print {
+	/* Print in the light palette whatever the screen theme, so a saved PDF is never near-black. */
+	:root,
+	[data-theme='dark'] {
+		--site-bg: #ffffff;
+		--site-surface: #f6f8fa;
+		--site-fg: #1f2328;
+		--site-muted: #59636e;
+		--site-accent: #3451d1;
+		--site-line: #e5e7eb;
+		color-scheme: light;
+	}
+
 	.no-print {
 		display: none !important;
 	}

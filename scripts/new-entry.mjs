@@ -9,7 +9,7 @@
  * Options: --date YYYY-MM-DD (default: today), --publish (create without `draft: true`).
  * Entries start as drafts: visible in `npm run dev`, excluded from production builds.
  */
-import { access, mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -117,25 +117,30 @@ const TEMPLATES = {
 	}),
 };
 
+/** True for a real calendar date in YYYY-MM-DD form; rejects values like 2026-13-01 and 2026-02-30. */
+function isCalendarDate(date) {
+	if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+	const parsed = new Date(`${date}T00:00:00Z`);
+	return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
+}
+
 export function buildEntry({ kind, title, date, tags = [], draft = true }) {
 	const template = TEMPLATES[kind];
 	if (!template) {
 		throw new Error(`Unknown kind ${JSON.stringify(kind)}; use one of: ${Object.keys(TEMPLATES).join(', ')}`);
 	}
-	if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`Date must be YYYY-MM-DD, got ${JSON.stringify(date)}`);
+	if (!isCalendarDate(date)) throw new Error(`Date must be a valid YYYY-MM-DD date, got ${JSON.stringify(date)}`);
 	return template({ slug: slugify(title), title, date, tags: tags.map(slugify), draft });
 }
 
 export async function createEntry(root, options) {
 	const { path, content } = buildEntry(options);
 	const target = join(root, path);
-	const exists = await access(target).then(
-		() => true,
-		() => false,
-	);
-	if (exists) throw new Error(`${path} already exists`);
 	await mkdir(dirname(target), { recursive: true });
-	await writeFile(target, content, 'utf8');
+	// `wx` creates the file exclusively, so a concurrent run for the same slug cannot truncate it.
+	await writeFile(target, content, { encoding: 'utf8', flag: 'wx' }).catch((error) => {
+		throw error.code === 'EEXIST' ? new Error(`${path} already exists`) : error;
+	});
 	return path;
 }
 

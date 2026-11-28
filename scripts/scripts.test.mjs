@@ -80,6 +80,8 @@ describe('new entries', () => {
 	test('rejects unknown kinds and malformed dates', () => {
 		assert.throws(() => buildEntry({ kind: 'page', title: 'x', date: DATE }), /Unknown kind/);
 		assert.throws(() => buildEntry({ kind: 'note', title: 'x', date: '28/11/2026' }), /YYYY-MM-DD/);
+		assert.throws(() => buildEntry({ kind: 'note', title: 'x', date: '2026-13-01' }), /YYYY-MM-DD/);
+		assert.throws(() => buildEntry({ kind: 'note', title: 'x', date: '2026-02-30' }), /YYYY-MM-DD/);
 	});
 
 	test('refuses to overwrite an existing entry', async () => {
@@ -127,6 +129,27 @@ describe('findBrokenLinks', () => {
 		assert.deepEqual(
 			broken.map((b) => b.link),
 			[`${SITE}/gone/`],
+		);
+	});
+
+	test('only ids on real elements count as anchors, including ids on code elements', async () => {
+		await writeFile(
+			join(root, 'about', 'index.html'),
+			[
+				'<pre><code>&lt;div id="example"&gt;</code></pre>',
+				'<!-- <div id="commented"> -->',
+				'<script>const html = \'<div id="scripted">\';</script>',
+				"<pre id='real-code'><code>x</code></pre>",
+			].join('\n'),
+		);
+		await writeFile(
+			join(root, 'index.html'),
+			['example', 'commented', 'scripted', 'real-code'].map((id) => `<a href="/about/#${id}">x</a>`).join('\n'),
+		);
+		const { broken } = await findBrokenLinks(root, { site: SITE });
+		assert.deepEqual(
+			broken.map((b) => b.link),
+			['/about/#example', '/about/#commented', '/about/#scripted'],
 		);
 	});
 

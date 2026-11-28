@@ -6,14 +6,16 @@ import { z } from 'astro/zod';
 const tags = z.array(z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'tags must be lower-case kebab-case')).default([]);
 
 // Scaffolded entries contain "TODO: …" / "[TODO]" placeholders; publishing one by accident should
-// fail the build. Only the scaffold's markers match, so a title like "Building a TODO app" is fine.
-const PLACEHOLDER = /^TODO\b|\bTODO:/;
+// fail the build. Only the scaffold's markers match (a bare "TODO" value or list item, or "TODO:"), so a
+// title like "TODO apps with LangGraph" is fine.
+const PLACEHOLDER = /^\s*TODO\s*$|\bTODO:/;
 const rejectPlaceholders =
 	(fields: string[]) => (data: Record<string, unknown> & { draft: boolean }, ctx: z.RefinementCtx) => {
 		if (data.draft) return;
 		for (const field of fields) {
 			const value = data[field];
-			if (PLACEHOLDER.test(Array.isArray(value) ? value.join(' ') : String(value ?? ''))) {
+			const items = Array.isArray(value) ? value : [value];
+			if (items.some((item) => PLACEHOLDER.test(String(item ?? '')))) {
 				ctx.addIssue({
 					code: 'custom',
 					path: [field],

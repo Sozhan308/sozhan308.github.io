@@ -43,8 +43,8 @@ const jsonLd = {
 	<article>
 		<header class="mb-8">
 			<a href={section.href} class="text-muted hover:text-fg text-sm no-underline">← {section.label}</a>
-			<h1 class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl" data-pagefind-meta="title">{title}</h1>
-			<p class="text-muted mt-3 text-lg">{description}</p>
+			<h1 class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl" data-pagefind-meta="title" data-pagefind-body>{title}</h1>
+			<p class="text-muted mt-3 text-lg" data-pagefind-body>{description}</p>
 			<div class="text-muted mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
 				<time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
 				{
