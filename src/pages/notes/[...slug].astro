@@ -1,0 +1,21 @@
+---
+import { render } from 'astro:content';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+import { type NoteEntry, getNotes, slugOf } from '../../lib/content';
+
+export async function getStaticPaths() {
+	const notes = await getNotes();
+	return notes.map((entry) => ({ params: { slug: slugOf(entry) }, props: { entry } }));
+}
+
+interface Props {
+	entry: NoteEntry;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<EntryLayout entry={entry}>
+	<Content />
+</EntryLayout>

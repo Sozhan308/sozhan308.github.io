@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { type AnyEntry, entryDescription, entryUrl, getTagIndex } from '../../lib/content';
+
+export async function getStaticPaths() {
+	const tags = await getTagIndex();
+	return [...tags.entries()].map(([tag, entries]) => ({ params: { tag }, props: { entries } }));
+}
+
+interface Props {
+	entries: AnyEntry[];
+}
+
+const { tag } = Astro.params;
+const { entries } = Astro.props;
+const LABELS = { writing: 'Writing', notes: 'Note', projects: 'Project' } as const;
+---
+
+<BaseLayout title={`#${tag}`} description={`Projects, writing and notes tagged “${tag}”.`}>
+	<a href="/tags/" class="text-muted hover:text-fg text-sm no-underline">← All tags</a>
+	<h1 class="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">#{tag}</h1>
+	<ul class="divide-line mt-8 divide-y">
+		{
+			entries.map((entry) => (
+				<li class="py-3">
+					<span class="text-muted text-xs font-semibold tracking-widest uppercase">{LABELS[entry.collection]}</span>
+					<a href={entryUrl(entry)} class="hover:text-accent mt-1 block font-medium no-underline">
+						{entry.data.title}
+					</a>
+					<p class="text-muted mt-1 text-sm">{entryDescription(entry)}</p>
+				</li>
+			))
+		}
+	</ul>
+</BaseLayout>

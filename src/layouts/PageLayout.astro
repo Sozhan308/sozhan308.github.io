@@ -1,0 +1,33 @@
+---
+// Layout for Markdown pages in src/pages (e.g. now.md, uses.md).
+import { formatDate } from '../lib/content';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+	frontmatter: {
+		title: string;
+		description: string;
+		updated?: string;
+	};
+}
+
+const { title, description, updated } = Astro.props.frontmatter;
+const updatedDate = updated ? new Date(updated) : undefined;
+---
+
+<BaseLayout title={title} description={description}>
+	<header class="mb-8">
+		<h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+		<p class="text-muted mt-3 text-lg">{description}</p>
+		{
+			updatedDate && (
+				<p class="text-muted mt-2 text-sm">
+					Last updated <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
+				</p>
+			)
+		}
+	</header>
+	<div class="prose" data-pagefind-body>
+		<slot />
+	</div>
+</BaseLayout>

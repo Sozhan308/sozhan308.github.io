@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CERTIFICATIONS, CONTRIBUTIONS, EDUCATION, EXPERIENCE, SITE, SKILLS, SOCIALS } from '../site.config';
+---
+
+<BaseLayout title="About" description="Background, experience, certifications and how to reach me.">
+	<h1 class="text-3xl font-bold tracking-tight sm:text-4xl">About</h1>
+
+	<div class="prose mt-8" data-pagefind-body>
+		<p>
+			I'm <strong>{SITE.name}</strong>, a {SITE.role} at {SITE.company}, based in {SITE.location}.
+		</p>
+		<p>
+			I build where AI and engineering meet: LLM applications, agentic workflows, retrieval systems, and the tooling that
+			makes them reliable, observable and scalable in production.
+		</p>
+		<p>
+			I came to AI from DevOps and platform engineering. Years of running Kubernetes, CI/CD pipelines and cloud
+			infrastructure shape how I approach AI systems. They are software systems first, and they need the same discipline
+			around testing, deployment, monitoring and cost.
+		</p>
+
+		<h2>What I work with</h2>
+		<ul>
+			{
+				SKILLS.map(({ area, items }) => (
+					<li>
+						<strong>{area}:</strong> {items.join(', ')}
+					</li>
+				))
+			}
+		</ul>
+
+		<h2>Experience</h2>
+	</div>
+
+	<ol class="border-line mt-6 ml-1 space-y-8 border-l-2 pl-6" data-pagefind-body>
+		{
+			EXPERIENCE.map(({ company, period, roles }) => (
+				<li class="relative">
+					<span class="bg-accent absolute top-2 -left-[31px] size-2.5 rounded-full" aria-hidden="true" />
+					<h3 class="font-semibold">{company}</h3>
+					<p class="text-muted text-sm">{period}</p>
+					{roles.map(({ title, summary }) => (
+						<div class="mt-3">
+							<p class="font-medium">{title}</p>
+							<p class="text-muted mt-1 text-sm leading-relaxed">{summary}</p>
+						</div>
+					))}
+				</li>
+			))
+		}
+	</ol>
+
+	<div class="prose mt-10" data-pagefind-body>
+		<h2>Certifications</h2>
+		<ul>
+			{
+				CERTIFICATIONS.map(({ name, issuer, year }) => (
+					<li>
+						<strong>{name}</strong>, {issuer}, {year}
+					</li>
+				))
+			}
+		</ul>
+
+		<h2>Open source</h2>
+		<p>
+			I've had {CONTRIBUTIONS.length} pull requests merged upstream, mostly CI/CD and build-automation fixes for projects
+			such as vLLM's production-stack and pandoc's Docker images. The full list is on the
+			<a href="/projects/#open-source">Projects</a> page.
+		</p>
+
+		<h2>Education</h2>
+		<ul>{EDUCATION.map(({ degree }) => <li>{degree}</li>)}</ul>
+
+		<h2>Get in touch</h2>
+		<p>
+			Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>, or find me on
+			{SOCIALS.map(({ label, href }, i) => <><a href={href}>{label}</a>{i < SOCIALS.length - 2 ? ', ' : i === SOCIALS.length - 2 ? ' and ' : '.'}</>)}
+			I'm happy to talk about running agentic AI in production, platform engineering for AI workloads, and CI/CD. There's
+			also a printable <a href="/resume/">resume</a>.
+		</p>
+	</div>
+</BaseLayout>

@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { entryUrl, getProjects } from '../lib/content';
+import { CERTIFICATIONS, CONTRIBUTIONS, EDUCATION, EXPERIENCE, SITE, SKILLS } from '../site.config';
+
+const projects = (await getProjects()).filter((p) => p.data.featured);
+const site = Astro.site!;
+const h2 = 'border-line mt-8 mb-3 border-b pb-1 text-sm font-semibold tracking-widest uppercase';
+---
+
+<BaseLayout title="Resume" description={`Resume of ${SITE.name}, ${SITE.role} at ${SITE.company}.`}>
+	<style is:global>
+		@media print {
+			@page {
+				size: A4;
+				margin: 14mm;
+			}
+			html {
+				font-size: 12px;
+			}
+			main#main {
+				padding: 0 !important;
+				max-width: none !important;
+			}
+			.resume a {
+				color: inherit;
+				text-decoration: none;
+			}
+			.resume section {
+				break-inside: avoid;
+			}
+		}
+	</style>
+
+	<div class="resume">
+		<div class="no-print mb-8 flex flex-wrap items-center justify-between gap-3">
+			<p class="text-muted text-sm">This page is print-ready. Use your browser's print dialog to save it as a PDF.</p>
+			<button
+				type="button"
+				onclick="window.print()"
+				class="border-line hover:border-accent rounded-md border px-3 py-1.5 text-sm"
+			>
+				Print / save as PDF
+			</button>
+		</div>
+
+		<header>
+			<h1 class="text-3xl font-bold tracking-tight">{SITE.name}</h1>
+			<p class="mt-1 text-lg">{SITE.role} · {SITE.company}</p>
+			<p class="text-muted mt-2 text-sm">
+				{SITE.location} ·
+				<a href={`mailto:${SITE.email}`}>{SITE.email}</a> ·
+				<a href={site.toString()}>{site.host}</a> ·
+				<a href="https://github.com/Sozhan308">github.com/Sozhan308</a> ·
+				<a href="https://www.linkedin.com/in/sozhan-natarajan/">linkedin.com/in/sozhan-natarajan</a>
+			</p>
+		</header>
+
+		<section>
+			<h2 class={h2}>Summary</h2>
+			<p class="leading-relaxed">
+				{SITE.tagline} I came to AI from DevOps and platform engineering (Kubernetes, CI/CD and cloud infrastructure), and
+				I focus on AI systems that are reliable, observable and cost-effective in production.
+			</p>
+		</section>
+
+		<section>
+			<h2 class={h2}>Experience</h2>
+			{
+				EXPERIENCE.map(({ company, period, roles }) => (
+					<div class="mb-4">
+						<div class="flex flex-wrap items-baseline justify-between gap-2">
+							<h3 class="font-semibold">{company}</h3>
+							<span class="text-muted text-sm">{period}</span>
+						</div>
+						{roles.map(({ title, summary }) => (
+							<p class="mt-1.5 leading-relaxed">
+								<span class="font-medium">{title}.</span> {summary}
+							</p>
+						))}
+					</div>
+				))
+			}
+		</section>
+
+		<section>
+			<h2 class={h2}>Skills</h2>
+			<dl class="grid gap-x-4 gap-y-1.5 sm:grid-cols-[12rem_1fr]">
+				{
+					SKILLS.map(({ area, items }) => (
+						<>
+							<dt class="font-medium">{area}</dt>
+							<dd class="text-muted">{items.join(', ')}</dd>
+						</>
+					))
+				}
+			</dl>
+		</section>
+
+		<section>
+			<h2 class={h2}>Selected projects</h2>
+			<ul class="space-y-2">
+				{
+					projects.map((project) => (
+						<li>
+							<a href={new URL(entryUrl(project), site).toString()} class="font-medium">{project.data.title}</a><span class="text-muted">: {project.data.summary}</span>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section>
+			<h2 class={h2}>Open source</h2>
+			<p class="leading-relaxed">
+				Merged upstream contributions, mostly CI/CD and build automation:
+				{CONTRIBUTIONS.map(({ repo }) => repo).join(', ')}.
+			</p>
+		</section>
+
+		<section>
+			<h2 class={h2}>Certifications and education</h2>
+			<ul class="space-y-1">
+				{
+					CERTIFICATIONS.map(({ name, issuer, year }) => (
+						<li>
+							{name}, {issuer}, {year}
+						</li>
+					))
+				}
+				{EDUCATION.map(({ degree }) => <li>{degree}</li>)}
+			</ul>
+		</section>
+	</div>
+</BaseLayout>

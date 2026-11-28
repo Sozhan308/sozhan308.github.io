@@ -1,0 +1,45 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button
+	type="button"
+	id="theme-toggle"
+	class="text-muted hover:text-fg hover:bg-surface inline-flex size-9 items-center justify-center rounded-md"
+	aria-label="Toggle dark mode"
+	aria-pressed="false"
+>
+	<Icon name="moon" class="dark:hidden" />
+	<Icon name="sun" class="hidden dark:block" />
+</button>
+
+<script>
+	const root = document.documentElement;
+	const button = document.getElementById('theme-toggle') as HTMLButtonElement;
+	const media = matchMedia('(prefers-color-scheme: dark)');
+
+	const storedTheme = () => {
+		try {
+			return localStorage.getItem('theme');
+		} catch {
+			return null;
+		}
+	};
+
+	const apply = (theme: 'light' | 'dark', persist: boolean) => {
+		root.dataset.theme = theme;
+		button.setAttribute('aria-pressed', String(theme === 'dark'));
+		if (persist) {
+			try {
+				localStorage.setItem('theme', theme);
+			} catch {}
+		}
+	};
+
+	apply(root.dataset.theme === 'dark' ? 'dark' : 'light', false);
+	button.addEventListener('click', () => apply(root.dataset.theme === 'dark' ? 'light' : 'dark', true));
+	// Keep following the OS setting until the reader picks a theme explicitly.
+	media.addEventListener('change', (event) => {
+		if (!storedTheme()) apply(event.matches ? 'dark' : 'light', false);
+	});
+</script>

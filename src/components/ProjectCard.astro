@@ -1,0 +1,26 @@
+---
+import { type ProjectEntry, entryUrl } from '../lib/content';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+	project: ProjectEntry;
+	headingLevel?: 'h2' | 'h3';
+}
+
+const { project, headingLevel: Heading = 'h3' } = Astro.props;
+const { title, summary, stack, status, startDate } = project.data;
+---
+
+<article class="border-line hover:border-accent relative flex flex-col rounded-xl border p-5 transition-colors">
+	<div class="text-muted flex items-center justify-between gap-2 text-xs">
+		<StatusBadge status={status} />
+		<span>{startDate.getUTCFullYear()}</span>
+	</div>
+	<Heading class="mt-3 font-semibold tracking-tight">
+		<a href={entryUrl(project)} class="after:absolute after:inset-0 after:rounded-xl">{title}</a>
+	</Heading>
+	<p class="text-muted mt-2 flex-1 text-sm leading-relaxed">{summary}</p>
+	<ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Tech stack">
+		{stack.slice(0, 5).map((item) => <li class="bg-surface rounded-md px-2 py-0.5 font-mono text-xs">{item}</li>)}
+	</ul>
+</article>

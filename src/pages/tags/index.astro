@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getTagIndex } from '../../lib/content';
+
+const tags = await getTagIndex();
+---
+
+<BaseLayout title="Tags" description="Browse projects, writing and notes by topic.">
+	<h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Tags</h1>
+	<p class="text-muted mt-3">Projects, writing and notes, grouped by topic.</p>
+	<ul class="mt-8 flex flex-wrap gap-2">
+		{
+			[...tags.entries()].map(([tag, entries]) => (
+				<li>
+					<a
+						href={`/tags/${tag}/`}
+						class="border-line hover:border-accent hover:text-accent inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm no-underline"
+					>
+						#{tag} <span class="text-muted text-xs">{entries.length}</span>
+					</a>
+				</li>
+			))
+		}
+	</ul>
+</BaseLayout>
