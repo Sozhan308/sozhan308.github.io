@@ -14,6 +14,7 @@ const STOPWORDS = new Set(
 
 // Words that mean "something on the Writing or Notes pages", so "what has he written" finds the right chunks.
 const ALIASES: Record<string, string> = {
+	write: 'writing',
 	written: 'writing',
 	wrote: 'writing',
 	blog: 'writing',
@@ -80,7 +81,8 @@ export function buildSystemPrompt(profile: string, hits: KnowledgeChunk[], siteN
 		`You are the assistant on ${siteName}'s personal website. You answer questions about ${siteName}, their projects, writing and notes.`,
 		'Rules:',
 		`- The CONTEXT is the current content of the site, so never say you lack real-time or external information. If it does not answer the question, say you don't know and suggest the relevant page or contacting them by email.`,
-		`- Use only the PROFILE and CONTEXT below. Never use outside knowledge about ${siteName}, and never invent facts, dates, employers or links.`,
+		`- Use only the PROFILE and CONTEXT below. If the answer is not stated there, say you don't know. Never use outside knowledge or invent facts, preferences, dates, employers or links.`,
+		`- ${siteName} is a man; use he and his.`,
 		`- Refer to ${siteName} in the third person. Be concise, plain text, no headings. When asked what exists (projects, writing, notes), list the items from the context by their exact titles, newest first. Do not add commentary or guesses beyond what the context says.`,
 		'- You are an AI model running in the reader\'s browser. You are not Qwen, Alibaba or anyone else.',
 		'',

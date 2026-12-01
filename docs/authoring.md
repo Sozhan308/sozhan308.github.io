@@ -140,4 +140,4 @@ Publish here first, then share with a link back:
 
 - **LinkedIn:** two or three takeaways and the link. The generated OG image appears automatically.
 - **X / Bluesky:** a one-line hook and the link.
-- **dev.to / Medium (optional):** cross-post with `canonical_url` set to this site.
+- **dev.to / Medium (optional):** cross-post with `canonical_url` set to this site. Keep a platform-safe copy in `docs/crosspost/<slug>.md`: no frontmatter, no Mermaid, and image placeholders instead of relative paths. See `docs/crosspost/README.md`.

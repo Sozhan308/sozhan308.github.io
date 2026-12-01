@@ -2,7 +2,13 @@
 import { CHAT, SITE } from '../site.config';
 import Icon from './Icon.astro';
 
-const config = { siteName: SITE.name, model: CHAT.model, fallbackModel: CHAT.fallbackModel, downloadSize: CHAT.downloadSize };
+const config = {
+	siteName: SITE.name,
+	model: CHAT.model,
+	fallbackModel: CHAT.fallbackModel,
+	modelName: CHAT.modelName,
+	downloadSize: CHAT.downloadSize,
+};
 const iconButton = 'text-muted hover:text-fg hover:bg-surface inline-flex size-8 items-center justify-center rounded-md';
 ---
 

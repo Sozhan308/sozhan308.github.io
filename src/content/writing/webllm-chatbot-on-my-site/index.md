@@ -1,43 +1,27 @@
 ---
 title: I added a chatbot to this site that runs in your browser
-description: How I used WebLLM and an MLC model from Hugging Face to build a small chatbot that answers questions about me and this site, with no server, and what went wrong on the way.
+description: How I built a small chatbot that answers questions about me and this site entirely in the browser, and how I cut the first download from 1 GB to 300 MB.
 pubDate: 2026-11-28
+updatedDate: 2026-12-01
 tags: [webllm, llm, webgpu, astro]
-draft: true
+draft: false
 ---
 
-I wanted a small chat icon on my homepage that can answer questions about me, my projects and my writing. The catch: I don't want a server, an API key or a bill for a personal site. So the model has to run in the reader's browser.
+I wanted a small chat icon on my homepage that could answer questions about me, my projects and my writing. The catch: I don't want a server, an API key or a bill for a personal site, so the model has to run in the reader's browser.
 
-I did this together with Copilot chat in VS Code, one prompt at a time. This post is the whole thing, including the parts that didn't work the first time.
-
-<!--
-SCREENSHOT 1: chatbot-button.png
-Homepage with the floating chat icon in the bottom right corner.
-Uncomment the line below after you add the file next to this post.
 ![The home page with the chat icon in the bottom right corner.](./chatbot-button.png)
--->
 
 ## The idea
 
-[WebLLM](https://github.com/mlc-ai/web-llm) runs an LLM fully inside the browser using WebGPU. The page downloads the model once, the browser caches it, and after that every question is answered on the reader's own GPU. Nothing I type or anyone else types goes to a server.
+[WebLLM](https://github.com/mlc-ai/web-llm) runs an LLM inside the browser with WebGPU. The page downloads the model once, the browser caches it, and after that every answer comes from the reader's own GPU. Nothing typed into the chat goes to a server.
 
-I already had a WebLLM workshop repo on my machine (duck-norris) that I used as a reference for the API. That repo keeps the model files inside the repo itself. I didn't want a 1 GB model in my site's git history, so I decided to pull the model from Hugging Face at runtime instead.
+I didn't want the weights in my site's git history, so the site pulls them from Hugging Face at runtime. WebLLM only loads MLC-format models: split weight shards plus a compiled WebGPU `.wasm` for that exact model. A normal GGUF or safetensors file won't work, but the `mlc-ai` org already has plenty converted.
 
-## Only MLC models work
+I started with **Qwen2.5-1.5B-Instruct (q4f16_1)**: Apache-2.0, about 900 MB, small enough for most laptops with a GPU. It answered well, but the download was too slow. I later moved to the 0.5B version; that is near the end of this post. If the GPU doesn't support `shader-f16`, the code falls back to the `q4f32_1` build.
 
-My first guess was that WebLLM can't just load any model, only the MLC ones. That turned out to be right. WebLLM needs a model that was converted to the MLC format: the weights split into shards, plus a compiled WebGPU library (a `.wasm` file) for that exact model. A normal GGUF or safetensors file won't load.
+## Where the model comes from
 
-The good part is that the `mlc-ai` org on Hugging Face already has a lot of models converted. I picked **Qwen2.5-1.5B-Instruct (q4f16_1)**:
-
-- Apache-2.0 licence
-- around 1 GB download
-- small enough that most laptops with a GPU can run it
-
-If the GPU doesn't support `shader-f16`, the code falls back to the `q4f32_1` version of the same model.
-
-## Where the model is actually pulled from
-
-I assumed I would have to write the download code myself. I don't. I only pass a model id:
+I assumed I would have to write the download code. I don't. I pass a model id:
 
 ```ts
 engine = await CreateWebWorkerMLCEngine(worker, modelId, {
@@ -45,41 +29,15 @@ engine = await CreateWebWorkerMLCEngine(worker, modelId, {
 });
 ```
 
-WebLLM has a built-in list of models (`prebuiltAppConfig`), and the entry for my model points to two places:
+WebLLM's built-in `prebuiltAppConfig` maps that id to the weights on Hugging Face and the compiled `.wasm` on `raw.githubusercontent.com`. The browser stores both in the Cache API, so the next visit starts from disk. I check that cache with `hasModelInCache` before showing the download button, and run the engine in a Web Worker so the page stays responsive.
 
-- the weights: `https://huggingface.co/mlc-ai/Qwen2.5-1.5B-Instruct-q4f16_1-MLC`
-- the compiled library: a `.wasm` file under `raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs`
+Opening the chat only checks for WebGPU; the download starts when you press **Start chat**, and the button says how big it is. If the model is already cached, the chat starts immediately. The first version was 1 GB; latest one updated with smaller model - 300 MB.
 
-It stores the files in the browser's Cache API, so the second visit doesn't download anything. That is also how I check if the model is already there:
-
-```ts
-const { hasModelInCache } = await import('@mlc-ai/web-llm');
-if (await hasModelInCache(modelId).catch(() => false)) {
-  void load();
-}
-```
-
-I also run the engine inside a Web Worker, so the page doesn't freeze while the model loads.
-
-## It only downloads when you ask
-
-My site had a rule: no third-party requests. A 1 GB download from Hugging Face breaks that rule, so I changed it in a careful way. Opening the chat only checks if your browser has WebGPU. The model download starts only after you press **Start chat**, and the button says how big it is. If it's already cached from an earlier visit, it just starts.
-
-I wrote a new ADR for this exception instead of quietly breaking the old one.
-
-<!--
-SCREENSHOT 2: chatbot-consent.png
-The chat panel before starting, showing the "Start chat (1 GB download)" button.
-![The chat panel asking to start, with the 1 GB download button.](./chatbot-consent.png)
-
-SCREENSHOT 3: chatbot-download.png
-The progress text while downloading, like "Fetching param cache[17/30]...".
-![Download progress while the model is being fetched.](./chatbot-download.png)
--->
+![The start screen from the first version, which used the 1.5B model and said the download was 1 GB.](./chatbot-consent.png)
 
 ## How it knows about me
 
-The model knows nothing about me, so the answer has to come from the site content. The flow is:
+The model knows nothing about me, so the answer has to come from the site. At build time, one Astro endpoint turns my profile and published pages into small chunks. In the browser, I rank those chunks against the question with **BM25** and put the best few into the prompt.
 
 ```mermaid
 flowchart TB
@@ -87,52 +45,58 @@ flowchart TB
   q["Reader asks a question"] --> rank["Keyword ranking (BM25)<br/>picks the best chunks"]
   json --> rank
   rank --> prompt["System prompt + chunks<br/>+ last few messages"]
-  prompt --> model["Qwen2.5 1.5B<br/>(in the browser)"]
+  prompt --> model["Qwen2.5 0.5B<br/>(in the browser)"]
   model --> answer["Answer + links to the pages used"]
 ```
 
-At build time, one Astro endpoint reads my profile data, projects, writing, notes, and the Now and Uses pages, and cuts them into small chunks. Right now that is around 45 chunks, about 21 KB. Drafts and hidden TODO comments are not included.
+The prompt says: answer only from this context, and say you don't know if it isn't there. Under each answer I link the pages used.
 
-In the browser, I rank the chunks against the question with plain BM25 and put the best few into the prompt, with a rule: answer only from this context, and say you don't know if it isn't there. Under the answer, I show links to the pages that were used.
+That is 46 chunks, about 22 KB. Embeddings would mean a second model download, which isn't worth it at this size.
 
-I thought about embeddings and IndexedDB for semantic search. For about 45 chunks, I feel it is too much: a second model to download for very little gain. I'll revisit it if the site grows.
-
-<!--
-SCREENSHOT 4: chatbot-answer.png
-A real answer, for example for "What projects has he built?", with the "Related:" links visible.
-![The chatbot answering a question about my projects with links to the related pages.](./chatbot-answer.png)
--->
+![The chatbot answering a question about my work, with links to the pages it used.](./chatbot-answer.png)
 
 ## What went wrong
 
-**The download is slow.** On my connection it ran at roughly 1 MB/s, so the first load took a while. I can't fix that, it is the price of a 1 GB model. This is why the button tells you the size before anything starts.
+**An old cache gave a nonsense answer.** Asked about my recent writing, the chat said it had "no access to external databases". Retrieval was fine; an older `chat-knowledge.json` was still cached in my tab. Now the chat re-checks that file every time it starts.
 
-**"I don't have access to external databases."** I asked it about my recent writing and it gave me this answer, which makes no sense for a site chatbot. The retrieval was fine with the new build. The real reason was an older `chat-knowledge.json` still cached in my open tab, from before I added a "writing overview" chunk. Now the browser re-checks that file every time the chat starts.
+**A small model gets confused easily.** "What has he written?" doesn't contain the word "writing", so I added aliases. My first version applied them to the page text too, so "write files" in my stock screener started matching writing questions; now they apply only to the question. More detail in the overview also made the 1.5B invent things, so the overview is a plain dated list and I keep only chunks close to the best score. It still added `**bold**`, so I strip that before showing the text.
 
-**My synonym fix made it worse.** Someone asking "what has he written" never uses the word "writing", so I added small aliases (written, wrote, blog, post become writing). My first version applied them to the page text as well, and then "write files" in my stock screener project started matching writing questions. The answer turned into a mix of the stock screener and nothing useful. The fix was to apply the aliases only to the question.
+![Chrome DevTools showing the cached 1.5B model files under webllm/model, from the first version.](./devtools-cache.png)
 
-**A small model gets confused easily.** When I added more detail to the overview chunk, the 1.5B model started inventing things. Keeping only chunks that score close to the best one, and keeping the overview as a plain dated list, gave much better answers. It also kept putting `**bold**` in the replies even though I asked for plain text, so I strip that before showing it.
+## Cutting the download from 1 GB to 300 MB
 
-<!--
-SCREENSHOT 5 (optional, but I think it makes the post honest): chatbot-fail.png
-The bad answer, "I don't have access to external databases...".
-![A bad answer from an earlier version: the chatbot saying it has no access to external databases.](./chatbot-fail.png)
+The 1.5B model was good, but 1 GB before the first question is a lot. I tried the smaller MLC models with the same prompt and chunks.
 
-SCREENSHOT 6 (optional): devtools-cache.png
-Chrome DevTools, Application tab, Cache storage, showing the webllm/model cache.
-![Chrome DevTools showing the cached model files under webllm/model.](./devtools-cache.png)
--->
+SmolLM2-360M (~200 MB) was the smallest plausible option. Asked about something the site doesn't cover, it invented a football team. Saving another 100 MB wasn't worth that.
+
+Qwen2.5-0.5B-Instruct (q4f16_1) uses the same tokenizer and chat template as the 1.5B, and got the questions I care about right. At about 300 MB, that is the one I kept.
+
+Two strings changed in `CHAT` in `src/site.config.ts`:
+
+```ts
+model: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
+fallbackModel: 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC',
+```
+
+Three small fixes followed:
+
+- **Greedy decoding.** At temperature 0.2 the 0.5B gave different answers to "what is his latest note?" on different runs. At 0 it is consistent; for a factual Q&A there is no reason to sample.
+- **A stricter prompt.** Say "I don't know" when the answer isn't in the profile or context, and use he/his. The second part fixed an answer that called me "she".
+- **A missing synonym.** "What does he write about?" never matched the writing overview because write and writes weren't aliased. Adding write fixed it, and I changed the suggested question to "What has he written recently?".
+
+The result is 300 MB instead of 1 GB: about five minutes at 1 MB/s instead of fifteen. The trade is real. The 0.5B is blunter and can still guess: asked whether I am open to new roles, it said no, which is not in the content. The 1.5B was better at refusing. If the download is not a problem, the 1.5B is the better model.
 
 ## Does it work now?
 
-Yes. With the model cached, these all answered correctly in my browser: what projects I built, what I wrote about, which is my latest note. For a question it can't know (my favourite football team) it says it doesn't have that information, which is what I wanted.
+Yes, for questions the site can answer. The 0.5B model answered these correctly: who I am, what projects I built, what I wrote recently, my latest note, and how to contact me. For something it can't know (my favourite football team) it says it doesn't know.
 
-It is still a 1.5B model, so it can make mistakes, and the chat says so in its first message. It also needs a browser with WebGPU (recent Chrome, Edge or Safari on a laptop or desktop). On anything else, the chat explains that and the rest of the site works as normal.
+It is still a 0.5B model, so it can make mistakes. It needs WebGPU (recent Chrome, Edge or Safari on desktop); elsewhere the chat explains that and the rest of the site works as normal.
 
 ## What I would try next
 
-- a slightly bigger model for better answers, if the download size is acceptable
-- embeddings, only if the site grows to a few hundred chunks
-- more questions to test with, because I only tried a handful
+- the 1.5B model again, if quality matters more than a 300 MB download
+- embeddings with indexedDB, only if the site grows to a few hundred chunks
 
 The code is in the [site repo](https://github.com/Sozhan308/sozhan308.github.io). The main files are `src/scripts/chatbot.ts`, `src/pages/chat-knowledge.json.ts` and `src/lib/chat-retrieval.ts`.
+
+> **AI disclosure:** I used GitHub Copilot for most of the code and an AI assistant to edit this post.
