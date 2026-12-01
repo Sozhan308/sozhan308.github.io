@@ -54,12 +54,17 @@ describe('chatbot retrieval', () => {
 		assert.deepEqual(rankChunks('xyzzy', chunks), []);
 	});
 
-	test('rankChunks treats written, wrote and blog as writing', () => {
+	test('rankChunks treats write, written, wrote and blog as writing', () => {
 		const writing = [
 			{ title: 'Writing overview', url: '/writing/', text: 'Posts: My first real blog.' },
 			{ title: 'Skills', url: '/about/', text: 'Python and Kubernetes.' },
 		];
-		for (const q of ['what has he written', 'any blog posts?', 'what is his latest writing']) {
+		for (const q of [
+			'what does he write about',
+			'what has he written',
+			'any blog posts?',
+			'what is his latest writing',
+		]) {
 			assert.equal(rankChunks(q, writing)[0]?.url, '/writing/', q);
 		}
 	});

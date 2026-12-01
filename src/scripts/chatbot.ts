@@ -9,6 +9,7 @@ interface Config {
 	siteName: string;
 	model: string;
 	fallbackModel: string;
+	modelName: string;
 	downloadSize: string;
 }
 
@@ -133,7 +134,7 @@ if (root) {
 			return;
 		}
 		setStatus(
-			`Runs a small open model (Qwen2.5 1.5B) in your browser, so your questions stay on your device. The first start downloads about ${config.downloadSize} from Hugging Face; it is cached for later visits.`,
+			`Runs a small open model (${config.modelName}) in your browser, so your questions stay on your device. The first start downloads about ${config.downloadSize} from Hugging Face; it is cached for later visits.`,
 			{ showStart: true, startLabel: `Start chat (${config.downloadSize} download)` },
 		);
 		syncControls();
@@ -192,7 +193,9 @@ if (root) {
 			const stream = await engine.chat.completions.create({
 				messages,
 				stream: true,
-				temperature: 0.2,
+				// Greedy decoding: this is a factual Q&A over fixed context, and a 0.5B model got
+				// inconsistent (and occasionally invented) answers with sampling turned on.
+				temperature: 0,
 				max_tokens: 350,
 			});
 			for await (const chunk of stream) {

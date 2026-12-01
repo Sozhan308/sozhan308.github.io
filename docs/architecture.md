@@ -102,7 +102,7 @@ There is no server, database or runtime. Everything is static files on GitHub Pa
 | Pagefind Component UI | every page (production only) | loads its index on demand |
 | Chatbot button and dialog | home page | about 4 KB gz; loads WebLLM only when opened |
 | WebLLM library + worker | home page, after the chat is opened | about 6 MB each, lazy chunks |
-| Model weights (Hugging Face) | after "Start chat" | about 1 GB, cached by the browser |
+| Model weights (Hugging Face) | after "Start chat" | about 300 MB, cached by the browser |
 
 No UI framework (React/Vue/Svelte) is used.
 

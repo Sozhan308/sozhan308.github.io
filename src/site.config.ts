@@ -144,10 +144,11 @@ export const CONTRIBUTIONS = [
 // On-device chatbot on the home page. WebLLM runs the model in the reader's browser via WebGPU; weights
 // are fetched from Hugging Face (mlc-ai) only after the reader asks to start the chat.
 export const CHAT = {
-	// Apache-2.0, about 1 GB at 4-bit. Needs the WebGPU "shader-f16" feature.
-	model: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',
+	// Apache-2.0, about 300 MB at 4-bit. Needs the WebGPU "shader-f16" feature.
+	model: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
 	// Same model with 32-bit activations, for GPUs without "shader-f16".
-	fallbackModel: 'Qwen2.5-1.5B-Instruct-q4f32_1-MLC',
-	downloadSize: '1 GB',
-	suggestions: ['Who is Sozhan?', 'What projects has he built?', 'What does he write about?', 'How can I contact him?'],
+	fallbackModel: 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC',
+	modelName: 'Qwen2.5 0.5B',
+	downloadSize: '300 MB',
+	suggestions: ['Who is Sozhan?', 'What projects has he built?', 'What has he written recently?', 'How can I contact him?'],
 } as const;
