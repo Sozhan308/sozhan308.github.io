@@ -1,6 +1,6 @@
 # ADR-0005: Tailwind v4 with CSS-variable tokens, `data-theme` dark mode and self-hosted fonts
 
-- **Status:** Accepted, 2026-11-28
+- **Status:** Accepted, 2026-11-28; amended by [ADR-0010](0010-warm-editorial-visual-refresh.md) (palette and serif font)
 
 ## Context
 

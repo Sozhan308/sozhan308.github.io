@@ -3,7 +3,7 @@
 // reader's browser from this site's own content (/chat-knowledge.json); no conversation leaves the device.
 import type { MLCEngineInterface } from '@mlc-ai/web-llm';
 import type { KnowledgeChunk } from '../lib/chat-knowledge';
-import { buildSystemPrompt, rankChunks, sourcesOf } from '../lib/chat-retrieval';
+import { buildMessages, catalogAnswer, noAnswer, rankChunks, sourcesOf, type Catalog } from '../lib/chat-retrieval';
 
 interface Config {
 	siteName: string;
@@ -16,6 +16,7 @@ interface Config {
 interface Knowledge {
 	profile: string;
 	chunks: KnowledgeChunk[];
+	catalog?: Catalog;
 }
 
 interface GpuAdapter {
@@ -23,7 +24,6 @@ interface GpuAdapter {
 }
 
 type State = 'idle' | 'loading' | 'ready' | 'unsupported';
-type Turn = { role: 'user' | 'assistant'; content: string };
 
 const root = document.querySelector<HTMLElement>('[data-chatbot]');
 
@@ -50,7 +50,7 @@ if (root) {
 	let prepared = false;
 	let engine: MLCEngineInterface | undefined;
 	let knowledge: Knowledge | undefined;
-	let history: Turn[] = [];
+	let hasAsked = false;
 	let generating = false;
 	let modelId = config.model;
 
@@ -96,7 +96,7 @@ if (root) {
 		stop.hidden = !generating;
 		setup.hidden = ready;
 		input.placeholder = ready ? 'Ask about projects, writing, experience…' : 'Start the chat to ask a question';
-		suggestionBar.hidden = !ready || generating || history.length > 0;
+		suggestionBar.hidden = !ready || generating || hasAsked;
 	}
 
 	function setStatus(text: string, options: { progress?: number; showStart?: boolean; startLabel?: string } = {}) {
@@ -177,21 +177,33 @@ if (root) {
 	async function ask(question: string) {
 		if (!engine || !knowledge || generating || !question.trim()) return;
 		generating = true;
+		hasAsked = true;
 		syncControls();
 		addMessage('user', question);
+		// Every question is answered on its own. Sending earlier turns back to a 0.5B model lets it
+		// continue its own earlier (possibly invented) answer, and bloats the prompt.
+		const direct = knowledge.catalog ? catalogAnswer(question, knowledge.catalog, config.siteName) : undefined;
+		if (direct) {
+			const bubbleEl = addMessage('assistant', direct.text);
+			addSources(bubbleEl, direct.sources);
+			generating = false;
+			syncControls();
+			input.focus();
+			return;
+		}
+		const hits = rankChunks(question, knowledge.chunks);
+		if (!hits.length) {
+			addMessage('assistant', noAnswer(config.siteName));
+			generating = false;
+			syncControls();
+			input.focus();
+			return;
+		}
 		const answer = addMessage('assistant', '…');
-		// Include the previous question so follow-ups like "tell me more" still retrieve the right pages.
-		const previous = history.findLast((turn) => turn.role === 'user')?.content ?? '';
-		const hits = rankChunks(`${previous} ${question}`, knowledge.chunks);
-		const messages = [
-			{ role: 'system' as const, content: buildSystemPrompt(knowledge.profile, hits, config.siteName) },
-			...history.slice(-4),
-			{ role: 'user' as const, content: question },
-		];
 		let reply = '';
 		try {
 			const stream = await engine.chat.completions.create({
-				messages,
+				messages: buildMessages(knowledge.profile, hits, question, config.siteName),
 				stream: true,
 				// Greedy decoding: this is a factual Q&A over fixed context, and a 0.5B model got
 				// inconsistent (and occasionally invented) answers with sampling turned on.
@@ -204,7 +216,6 @@ if (root) {
 				log.scrollTop = log.scrollHeight;
 			}
 			answer.textContent = plain(reply) || 'I could not come up with an answer to that.';
-			history.push({ role: 'user', content: question }, { role: 'assistant', content: reply.trim() });
 			addSources(answer, sourcesOf(hits));
 		} catch (error) {
 			answer.textContent = plain(reply) || `Something went wrong: ${error instanceof Error ? error.message : String(error)}`;
@@ -239,7 +250,7 @@ if (root) {
 	stop.addEventListener('click', () => void engine?.interruptGenerate());
 	reset.addEventListener('click', () => {
 		void engine?.interruptGenerate();
-		history = [];
+		hasAsked = false;
 		// The first child is the static greeting.
 		[...log.children].slice(1).forEach((el) => el.remove());
 		syncControls();

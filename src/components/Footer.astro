@@ -3,48 +3,97 @@ import { SITE, SOCIALS } from '../site.config';
 import Icon, { type IconName } from './Icon.astro';
 
 const iconFor: Record<string, IconName> = { GitHub: 'github', LinkedIn: 'linkedin', X: 'x', Bluesky: 'bluesky' };
-const links = [
+const explore = [
+	{ href: '/projects/', label: 'Projects' },
+	{ href: '/writing/', label: 'Writing' },
+	{ href: '/notes/', label: 'Notes' },
+	{ href: '/tags/', label: 'Tags' },
+];
+const about = [
+	{ href: '/about/', label: 'About' },
+	{ href: '/resume/', label: 'Resume' },
 	{ href: '/now/', label: 'Now' },
 	{ href: '/uses/', label: 'Uses' },
-	{ href: '/resume/', label: 'Resume' },
-	{ href: '/tags/', label: 'Tags' },
-	{ href: '/rss.xml', label: 'RSS' },
-	{ href: SITE.repo, label: 'Source' },
 ];
+const meta = [
+	{ href: '/rss.xml', label: 'RSS feed' },
+	{ href: '/llms.txt', label: 'llms.txt' },
+	{ href: SITE.repo, label: 'Source code' },
+];
+const linkClass = 'hover:text-accent no-underline';
+const headingClass = 'text-muted font-mono text-xs font-medium tracking-widest uppercase';
 ---
 
 <footer class="no-print border-line mt-16 border-t">
-	<div class="text-muted mx-auto flex max-w-3xl flex-col gap-4 px-5 py-8 text-sm sm:flex-row sm:items-center sm:justify-between">
-		<ul class="flex flex-wrap gap-x-4 gap-y-1">
-			{
-				links.map(({ href, label }) => (
-					<li>
-						<a href={href} class="hover:text-fg">
-							{label}
-						</a>
-					</li>
-				))
-			}
-		</ul>
-		<ul class="flex items-center gap-1">
-			{
-				SOCIALS.map(({ href, label }) => (
-					<li>
-						<a href={href} class="hover:text-fg hover:bg-surface inline-flex size-9 items-center justify-center rounded-md" rel="me">
-							<Icon name={iconFor[label] ?? 'external'} label={label} />
-						</a>
-					</li>
-				))
-			}
-			<li>
-				<a href={`mailto:${SITE.email}`} class="hover:text-fg hover:bg-surface inline-flex size-9 items-center justify-center rounded-md">
-					<Icon name="mail" label="Email" />
-				</a>
-			</li>
-		</ul>
+	<div class="mx-auto grid max-w-5xl grid-cols-2 gap-x-6 gap-y-8 px-5 py-10 text-sm sm:grid-cols-4">
+		<div>
+			<h2 class={headingClass}>Explore</h2>
+			<ul class="mt-3 space-y-2">
+				{
+					explore.map(({ href, label }) => (
+						<li>
+							<a href={href} class={linkClass}>
+								{label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+		<div>
+			<h2 class={headingClass}>About</h2>
+			<ul class="mt-3 space-y-2">
+				{
+					about.map(({ href, label }) => (
+						<li>
+							<a href={href} class={linkClass}>
+								{label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+		<div>
+			<h2 class={headingClass}>Elsewhere</h2>
+			<ul class="mt-3 space-y-2">
+				{
+					SOCIALS.map(({ href, label }) => (
+						<li>
+							<a href={href} class={`${linkClass} inline-flex items-center gap-2`} rel="me">
+								<Icon name={iconFor[label] ?? 'external'} size={15} />
+								{label}
+							</a>
+						</li>
+					))
+				}
+				<li>
+					<a href={`mailto:${SITE.email}`} class={`${linkClass} inline-flex items-center gap-2`}>
+						<Icon name="mail" size={15} />
+						Email
+					</a>
+				</li>
+			</ul>
+		</div>
+		<div>
+			<h2 class={headingClass}>Meta</h2>
+			<ul class="mt-3 space-y-2">
+				{
+					meta.map(({ href, label }) => (
+						<li>
+							<a href={href} class={linkClass}>
+								{label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
 	</div>
-	<p class="text-muted mx-auto max-w-3xl px-5 pb-8 text-xs">
-		© {new Date().getFullYear()}
-		{SITE.name}. Built with <a href="https://astro.build" class="hover:text-fg underline">Astro</a>.
-	</p>
+	<div class="border-line border-t">
+		<p class="text-muted mx-auto max-w-5xl px-5 py-5 text-xs">
+			© {new Date().getFullYear()}
+			{SITE.name}. Built with <a href="https://astro.build" class="hover:text-accent underline">Astro</a>.
+		</p>
+	</div>
 </footer>

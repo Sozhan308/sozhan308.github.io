@@ -1,0 +1,14 @@
+---
+interface Props {
+	eyebrow?: string;
+	title: string;
+}
+
+const { eyebrow, title } = Astro.props;
+---
+
+<header class="mb-8">
+	{eyebrow && <p class="text-muted font-mono text-xs tracking-widest uppercase">{eyebrow}</p>}
+	<h1 class:list={['text-3xl font-bold tracking-tight sm:text-4xl', eyebrow && 'mt-2']}>{title}</h1>
+	<slot />
+</header>

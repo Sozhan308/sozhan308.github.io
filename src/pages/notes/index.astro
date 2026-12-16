@@ -1,5 +1,6 @@
 ---
 import EntryList from '../../components/EntryList.astro';
+import PageHeader from '../../components/PageHeader.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getNotes } from '../../lib/content';
 
@@ -10,12 +11,13 @@ const notes = await getNotes();
 	title="Notes"
 	description="Short notes and things I learned (TIL): Kubernetes, CI/CD, LLM tooling and other gotchas worth writing down."
 >
-	<h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Notes</h1>
-	<p class="text-muted mt-3">
-		Short, quick write-ups of things I figured out, in the spirit of
-		<a href="https://www.swyx.io/learn-in-public" class="text-accent">learning in public</a>. Subscribe with
-		<a href="/notes/rss.xml" class="text-accent">RSS</a>.
-	</p>
+	<PageHeader eyebrow={`Notes · ${notes.length} ${notes.length === 1 ? 'note' : 'notes'}`} title="Notes">
+		<p class="text-muted mt-3 max-w-2xl text-lg">
+			Short, quick write-ups of things I figured out, in the spirit of
+			<a href="https://www.swyx.io/learn-in-public" class="text-accent">learning in public</a>. Subscribe with
+			<a href="/notes/rss.xml" class="text-accent">RSS</a>.
+		</p>
+	</PageHeader>
 	<div class="mt-8">
 		{notes.length > 0 ? <EntryList entries={notes} showDescription /> : <p class="text-muted">No notes yet.</p>}
 	</div>

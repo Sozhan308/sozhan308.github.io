@@ -1,23 +1,32 @@
 ---
+import PageHeader from '../components/PageHeader.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { CERTIFICATIONS, CONTRIBUTIONS, EDUCATION, EXPERIENCE, SITE, SKILLS, SOCIALS } from '../site.config';
 ---
 
 <BaseLayout title="About" description="Background, experience, certifications and how to reach me.">
-	<h1 class="text-3xl font-bold tracking-tight sm:text-4xl">About</h1>
+	<PageHeader eyebrow="Profile" title="About" />
 
-	<div class="prose mt-8" data-pagefind-body>
+	<div class="prose" data-pagefind-body>
 		<p>
-			I'm <strong>{SITE.name}</strong>, a {SITE.role} at {SITE.company}, based in {SITE.location}.
+			I'm <strong>{SITE.name}</strong>, {SITE.role} at {SITE.company}, based in {SITE.location}.
 		</p>
 		<p>
-			I build where AI and engineering meet: LLM applications, agentic workflows, retrieval systems, and the tooling that
-			makes them reliable, observable and scalable in production.
+			I have 8+ years of experience in IT, with a background in DevOps, AI engineering and software integration. Over the
+			years, my focus has evolved toward building AI-powered applications and agentic systems.
+		</p>
+		<p>
+			I currently design and develop production-ready AI applications, with a focus on Agentic AI, Model Context Protocol
+			(MCP) and integrating AI capabilities into existing engineering workflows.
 		</p>
 		<p>
 			I came to AI from DevOps and platform engineering. Years of running Kubernetes, CI/CD pipelines and cloud
 			infrastructure shape how I approach AI systems. They are software systems first, and they need the same discipline
 			around testing, deployment, monitoring and cost.
+		</p>
+		<p>
+			I enjoy solving practical engineering problems, experimenting with emerging technologies, and building solutions
+			that are useful beyond proof of concepts.
 		</p>
 
 		<h2>What I work with</h2>
@@ -41,10 +50,17 @@ import { CERTIFICATIONS, CONTRIBUTIONS, EDUCATION, EXPERIENCE, SITE, SKILLS, SOC
 					<span class="bg-accent absolute top-2 -left-[31px] size-2.5 rounded-full" aria-hidden="true" />
 					<h3 class="font-semibold">{company}</h3>
 					<p class="text-muted text-sm">{period}</p>
-					{roles.map(({ title, summary }) => (
-						<div class="mt-3">
-							<p class="font-medium">{title}</p>
+					{roles.map(({ title, summary, highlights }) => (
+						<div class="mt-4">
+							<p class="text-accent text-sm font-semibold tracking-wide">{title}</p>
 							<p class="text-muted mt-1 text-sm leading-relaxed">{summary}</p>
+							{highlights && highlights.length > 0 && (
+								<ul class="text-muted marker:text-accent mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed">
+									{highlights.map((highlight) => (
+										<li>{highlight}</li>
+									))}
+								</ul>
+							)}
 						</div>
 					))}
 				</li>
@@ -58,7 +74,7 @@ import { CERTIFICATIONS, CONTRIBUTIONS, EDUCATION, EXPERIENCE, SITE, SKILLS, SOC
 			{
 				CERTIFICATIONS.map(({ name, issuer, year }) => (
 					<li>
-						<strong>{name}</strong>, {issuer}, {year}
+						<strong>{name}</strong>, {issuer}{year ? `, ${year}` : ''}
 					</li>
 				))
 			}

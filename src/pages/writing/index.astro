@@ -1,5 +1,6 @@
 ---
 import EntryList from '../../components/EntryList.astro';
+import PageHeader from '../../components/PageHeader.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getWriting } from '../../lib/content';
 
@@ -11,12 +12,13 @@ const years = [...new Set(posts.map((p) => p.data.pubDate.getUTCFullYear()))];
 	title="Writing"
 	description="Long-form writing on agentic AI, LLM engineering, and platform and DevOps practice."
 >
-	<h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Writing</h1>
-	<p class="text-muted mt-3">
-		Long-form posts on agentic AI, LLM engineering and platform work. Shorter write-ups live in
-		<a href="/notes/" class="text-accent">Notes</a>. Subscribe with <a href="/writing/rss.xml" class="text-accent">RSS</a>
-		or browse by <a href="/tags/" class="text-accent">tag</a>.
-	</p>
+	<PageHeader eyebrow={`Writing · ${posts.length} ${posts.length === 1 ? 'post' : 'posts'}`} title="Writing">
+		<p class="text-muted mt-3 max-w-2xl text-lg">
+			Long-form posts on agentic AI, LLM engineering and platform work. Shorter write-ups live in
+			<a href="/notes/" class="text-accent">Notes</a>. Subscribe with <a href="/writing/rss.xml" class="text-accent">RSS</a>
+			or browse by <a href="/tags/" class="text-accent">tag</a>.
+		</p>
+	</PageHeader>
 
 	{
 		years.map((year) => (

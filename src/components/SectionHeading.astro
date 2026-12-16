@@ -9,8 +9,8 @@ interface Props {
 const { title, href, linkLabel, id } = Astro.props;
 ---
 
-<div class="border-line mt-14 mb-2 flex items-baseline justify-between gap-4 border-b pb-2">
-	<h2 id={id} class="text-muted text-sm font-semibold tracking-widest uppercase">{title}</h2>
+<div class="border-line mb-2 flex items-baseline justify-between gap-4 border-b pb-2">
+	<h2 id={id} class="text-muted font-mono text-xs font-semibold tracking-widest uppercase">{title}</h2>
 	{
 		href && (
 			<a href={href} class="text-accent text-sm no-underline hover:underline">

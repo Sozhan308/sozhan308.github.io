@@ -5,32 +5,33 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * Colour tokens. Contrast against the background (WCAG AA needs 4.5:1):
- *   light: text 15.8:1, accent 6.5:1, muted 6.1:1
- *   dark:  text 15.3:1, accent 8.0:1, muted 7.4:1
+ * Colour tokens: warm paper and ink. Contrast against the background (WCAG AA needs 4.5:1):
+ *   light: text 16.5:1, accent 6.4:1, muted 6.8:1 (on surface: 15.0 / 5.8 / 6.2)
+ *   dark:  text 15.2:1, accent 8.7:1, muted 7.2:1 (on surface: 13.9 / 8.0 / 6.6)
  */
 :root {
-	--site-bg: #ffffff;
-	--site-surface: #f6f8fa;
-	--site-fg: #1f2328;
-	--site-muted: #59636e;
-	--site-accent: #3451d1;
-	--site-line: #e5e7eb;
+	--site-bg: #fbf9f4;
+	--site-surface: #f2eee5;
+	--site-fg: #1c1a17;
+	--site-muted: #5d574d;
+	--site-accent: #9a3f24;
+	--site-line: #e7e0d2;
 	color-scheme: light;
 }
 
 [data-theme='dark'] {
-	--site-bg: #0f1216;
-	--site-surface: #161b22;
-	--site-fg: #e4e8ee;
-	--site-muted: #9aa3ae;
-	--site-accent: #8ea4ff;
-	--site-line: #262c34;
+	--site-bg: #14120f;
+	--site-surface: #1e1b16;
+	--site-fg: #ece7dc;
+	--site-muted: #a8a091;
+	--site-accent: #e8a07a;
+	--site-line: #2e2a23;
 	color-scheme: dark;
 }
 
 @theme inline {
 	--font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+	--font-serif: var(--font-newsreader), Georgia, serif;
 	--font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 	--color-bg: var(--site-bg);
 	--color-surface: var(--site-surface);
@@ -44,6 +45,13 @@
 	html {
 		@apply bg-bg text-fg antialiased;
 		font-family: var(--font-sans);
+	}
+
+	h1,
+	h2,
+	h3,
+	h4 {
+		font-family: var(--font-serif);
 	}
 
 	a {
@@ -86,10 +94,14 @@
 	--tw-prose-th-borders: var(--site-line);
 	--tw-prose-td-borders: var(--site-line);
 	max-width: none;
+	font-family: var(--font-serif);
+	font-size: 1.0625rem;
+	line-height: 1.7;
 }
 
 .prose :where(code):not(:where(pre code)) {
 	@apply bg-surface rounded px-1.5 py-0.5 font-normal;
+	font-family: var(--font-mono);
 	font-size: 0.875em;
 }
 
@@ -151,12 +163,12 @@
 	/* Print in the light palette whatever the screen theme, so a saved PDF is never near-black. */
 	:root,
 	[data-theme='dark'] {
-		--site-bg: #ffffff;
-		--site-surface: #f6f8fa;
-		--site-fg: #1f2328;
-		--site-muted: #59636e;
-		--site-accent: #3451d1;
-		--site-line: #e5e7eb;
+		--site-bg: #fbf9f4;
+		--site-surface: #f2eee5;
+		--site-fg: #1c1a17;
+		--site-muted: #5d574d;
+		--site-accent: #9a3f24;
+		--site-line: #e7e0d2;
 		color-scheme: light;
 	}
 

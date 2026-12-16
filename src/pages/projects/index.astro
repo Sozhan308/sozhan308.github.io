@@ -1,4 +1,5 @@
 ---
+import PageHeader from '../../components/PageHeader.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getProjects } from '../../lib/content';
@@ -7,12 +8,13 @@ import { CONTRIBUTIONS } from '../../site.config';
 const projects = await getProjects();
 ---
 
-<BaseLayout title="Projects" description="Engineering case studies of things I've built, plus my open-source contributions.">
-	<h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Projects</h1>
-	<p class="text-muted mt-3">
-		Things I've built, written up as short case studies: the problem, how it works, the decisions behind it and what I'd
-		do next.
-	</p>
+<BaseLayout wide title="Projects" description="Engineering case studies of things I've built, plus my open-source contributions.">
+	<PageHeader eyebrow={`Projects · ${projects.length} case studies`} title="Projects">
+		<p class="text-muted mt-3 max-w-2xl text-lg">
+			Things I've built, written up as short case studies: the problem, how it works, the decisions behind it and what
+			I'd do next.
+		</p>
+	</PageHeader>
 
 	<div class="mt-8 grid gap-4 sm:grid-cols-2">
 		{projects.map((project) => <ProjectCard project={project} headingLevel="h2" />)}

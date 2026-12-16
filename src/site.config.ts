@@ -3,9 +3,9 @@
 export const SITE = {
 	name: 'Sozhan Natarajan',
 	title: 'Sozhan Natarajan · Agentic AI and platform engineering',
-	role: 'Senior Engineer, Gen AI',
+	role: 'Lead Engineer, Agentic AI',
 	company: 'Bosch Global Software Technologies',
-	location: 'Puducherry, India',
+	location: 'Bengaluru, India',
 	tagline:
 		'I build production-grade agentic AI systems, and the platform and DevOps foundations they run on.',
 	description:
@@ -34,6 +34,7 @@ export interface Role {
 	title: string;
 	period?: string;
 	summary: string;
+	highlights?: string[];
 }
 
 export interface Experience {
@@ -49,14 +50,26 @@ export const EXPERIENCE: Experience[] = [
 		period: 'Oct 2021 – present',
 		roles: [
 			{
-				title: 'Senior Engineer, Gen AI',
+				title: 'Lead Engineer, Agentic AI',
 				summary:
-					'Build agentic AI and LLM-powered applications, with a focus on reliability, evaluation and observability.',
+					'Design and develop production-ready AI applications with a focus on Agentic AI, Model Context Protocol (MCP), LLM applications and AI automation.',
+				highlights: [
+					'Architected and developed 10+ production MCP servers connecting LLMs with internal engineering tools and systems, serving 1,000+ daily active engineers with high reliability and low latency.',
+					'Built and scaled an internal AI marketplace hosting 100+ AI agents, skills and plugins across 20+ engineering teams, driving cross-team reuse and accelerating AI adoption.',
+					'Engineered Agentic GitHub Actions workflows for automated PR reviews, release management and dependency updates, reducing manual repository maintenance overhead.',
+					'Partnered with 5+ product and platform teams to integrate agentic AI workflows into their SDLC, including QAC compliance checks, code coverage verification and unit-test triage to cut manual debugging time.',
+				],
 			},
 			{
 				title: 'DevOps Engineer',
 				summary:
-					'Designed and ran CI/CD pipelines with Jenkins and GitHub Actions, operated containerised microservices on Kubernetes, automated infrastructure with Terraform and Ansible, and built monitoring with Prometheus and Grafana.',
+					'Designed CI/CD pipelines with Jenkins, Azure DevOps and GitHub Actions, and built monitoring with Prometheus and Grafana.',
+				highlights: [
+					'Architected and developed 10+ production CI pipelines, serving 100+ daily active developers.',
+					'Parallelized and modularized shared CI pipelines, improving efficiency by 22%.',
+					'Built a monitoring system that tracks Jenkins, Azure and GitHub pipelines across 20+ projects to measure project and pipeline maturity, reducing costs by 27%.',
+					'Automated build-toolchain integrations with scripting and pipeline workflows.',
+				],
 			},
 		],
 	},
@@ -76,7 +89,11 @@ export const EXPERIENCE: Experience[] = [
 export const SKILLS: { area: string; items: string[] }[] = [
 	{
 		area: 'Agentic AI and LLM apps',
-		items: ['Python', 'FastAPI', 'LangChain', 'LangGraph', 'MCP', 'Tool calling', 'Structured outputs'],
+		items: ['Python', 'FastAPI', 'LangChain', 'LangGraph', 'MCP', 'Tool calling', 'Structured outputs', 'Agentic workflows'],
+	},
+	{
+		area: 'MCP and integrations',
+		items: ['MCP servers', 'Enterprise tool integration', 'APIs', 'GitHub Agentic Workflows'],
 	},
 	{
 		area: 'Retrieval',
@@ -84,13 +101,14 @@ export const SKILLS: { area: string; items: string[] }[] = [
 	},
 	{
 		area: 'Platform and DevOps',
-		items: ['Kubernetes', 'Docker', 'Helm', 'Terraform', 'Ansible', 'Vault', 'GitHub Actions', 'Jenkins'],
+		items: ['Kubernetes', 'Docker', 'Helm', 'Terraform', 'Ansible', 'Vault', 'GitHub Actions', 'Jenkins', 'Linux'],
 	},
 	{ area: 'Cloud and observability', items: ['AWS', 'Azure', 'Prometheus', 'Grafana', 'ELK stack'] },
 ];
 
-export const CERTIFICATIONS = [
+export const CERTIFICATIONS: { name: string; issuer: string; year?: number }[] = [
 	{ name: 'Certified Kubernetes Administrator (CKA)', issuer: 'Cloud Native Computing Foundation', year: 2025 },
+	{ name: 'AWS Certified Developer – Associate', issuer: 'Amazon Web Services' },
 ];
 
 export const EDUCATION = [{ degree: "Bachelor's degree in Computer Science" }];
@@ -99,42 +117,49 @@ export const EDUCATION = [{ degree: "Bachelor's degree in Computer Science" }];
 export const CONTRIBUTIONS = [
 	{
 		repo: 'Abhinivesh2729/Thinai',
+		label: 'Thinai',
 		url: 'https://github.com/Abhinivesh2729/Thinai/pull/9',
 		summary: 'Fixed the clone URL in the documentation',
 		year: 2026,
 	},
 	{
 		repo: 'lvps/389ds-server',
+		label: '389ds-server',
 		url: 'https://github.com/lvps/389ds-server/pull/71',
 		summary: 'Fixed Ansible Lint and Molecule tests in CI',
 		year: 2025,
 	},
 	{
 		repo: 'NCAR/tuv-x',
+		label: 'tuv-x',
 		url: 'https://github.com/NCAR/tuv-x/pull/125',
 		summary: 'Added a workflow that closes stale issues',
 		year: 2025,
 	},
 	{
 		repo: 'pandoc/dockerfiles',
+		label: 'pandoc dockerfiles',
 		url: 'https://github.com/pandoc/dockerfiles/pull/260',
 		summary: 'Automated image builds triggered by freeze-file changes',
 		year: 2025,
 	},
 	{
 		repo: 'tetsuo-ai/AgenC',
+		label: 'AgenC',
 		url: 'https://github.com/tetsuo-ai/AgenC/pull/15',
 		summary: 'Made `make clean` remove build artefacts',
 		year: 2025,
 	},
 	{
 		repo: 'BuildCLI/BuildCLI',
+		label: 'BuildCLI',
 		url: 'https://github.com/BuildCLI/BuildCLI/pull/209',
 		summary: 'Added a workflow requiring external PRs to target the develop branch',
 		year: 2025,
 	},
 	{
 		repo: 'vllm-project/production-stack',
+		label: 'vLLM production-stack',
 		url: 'https://github.com/vllm-project/production-stack/pull/94',
 		summary: 'Added GitHub Actions CI workflows for the router',
 		year: 2025,

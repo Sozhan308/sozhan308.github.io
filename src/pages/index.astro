@@ -3,19 +3,69 @@ import { Image } from 'astro:assets';
 import profile from '../assets/images/profile.jpg';
 import Chatbot from '../components/Chatbot.astro';
 import EntryList from '../components/EntryList.astro';
-import Icon from '../components/Icon.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import ExploreGrid from '../components/ExploreGrid.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getNotes, getProjects, getWriting } from '../lib/content';
-import { SITE, SOCIALS } from '../site.config';
+import { CONTRIBUTIONS, SITE, SOCIALS } from '../site.config';
 
-const writing = (await getWriting()).slice(0, 5);
-const notes = (await getNotes()).slice(0, 5);
-const featured = (await getProjects()).filter((p) => p.data.featured).slice(0, 4);
+const projects = await getProjects();
+const writing = await getWriting();
+const notes = await getNotes();
+
+const featuredLinks = ['GitHub', 'LinkedIn', 'X', 'Bluesky'];
+const iconFor: Record<string, IconName> = { GitHub: 'github', LinkedIn: 'linkedin', X: 'x', Bluesky: 'bluesky' };
+const heroSocials = SOCIALS.filter((s) => featuredLinks.includes(s.label));
+
+const exploreItems = [
+	{
+		eyebrow: `Case studies · ${projects.length}`,
+		title: 'Projects',
+		description: 'Engineering case studies: the problem, how it works, the decisions behind it and what I would do next.',
+		href: '/projects/',
+		linkLabel: 'View projects',
+	},
+	{
+		eyebrow: `Posts · ${writing.length}`,
+		title: 'Writing',
+		description: 'Long-form posts on agentic AI, LLM engineering, and platform and DevOps practice.',
+		href: '/writing/',
+		linkLabel: 'View writing',
+	},
+	{
+		eyebrow: `Notes · ${notes.length}`,
+		title: 'Notes',
+		description: 'Short, practical write-ups of things I figured out: Kubernetes, CI/CD, LLM tooling and other gotchas.',
+		href: '/notes/',
+		linkLabel: 'View notes',
+	},
+	{
+		eyebrow: `Merged PRs · ${CONTRIBUTIONS.length}`,
+		title: 'Open source',
+		description: 'Upstream CI/CD and build-automation contributions to projects including vLLM and pandoc.',
+		href: '/projects/#open-source',
+		linkLabel: 'View contributions',
+	},
+	{
+		eyebrow: 'Profile',
+		title: 'About',
+		description: 'Background, experience, certifications and how I got from DevOps to agentic AI.',
+		href: '/about/',
+		linkLabel: 'About me',
+	},
+	{
+		eyebrow: 'One page',
+		title: 'Resume',
+		description: 'A printable, one-page summary of experience, skills and certifications.',
+		href: '/resume/',
+		linkLabel: 'View resume',
+	},
+];
 
 const linkClass =
 	'border-line hover:border-accent hover:text-accent inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm no-underline';
+const inlineLink = 'text-accent underline decoration-1 underline-offset-4 hover:decoration-2';
 
 const jsonLd = {
 	'@context': 'https://schema.org',
@@ -24,42 +74,59 @@ const jsonLd = {
 	url: Astro.site?.toString(),
 	jobTitle: SITE.role,
 	worksFor: { '@type': 'Organization', name: SITE.company },
-	address: { '@type': 'PostalAddress', addressLocality: 'Puducherry', addressCountry: 'IN' },
+	address: { '@type': 'PostalAddress', addressLocality: 'Bengaluru', addressCountry: 'IN' },
 	sameAs: SOCIALS.map((s) => s.href),
 };
 ---
 
-<BaseLayout jsonLd={jsonLd}>
+<BaseLayout wide jsonLd={jsonLd}>
 	<section aria-labelledby="intro">
 		<div class="flex items-center gap-5">
 			<Image
 				src={profile}
 				alt={`${SITE.name}'s profile photo`}
-				width={88}
-				height={88}
-				class="border-line size-[88px] shrink-0 rounded-full border object-cover"
+				width={112}
+				height={112}
+				class="border-line size-28 shrink-0 rounded-2xl border object-cover"
 				loading="eager"
 			/>
 			<div>
-				<h1 id="intro" class="text-2xl font-bold tracking-tight sm:text-3xl">{SITE.name}</h1>
+				<h1 id="intro" class="text-3xl font-bold tracking-tight sm:text-4xl">Hey, I'm Sozhan</h1>
 				<p class="text-muted mt-1">{SITE.role} · {SITE.company}</p>
 			</div>
 		</div>
 
-		<p class="mt-8 text-xl leading-snug font-medium text-balance sm:text-2xl">{SITE.tagline}</p>
-		<p class="text-muted mt-4 leading-relaxed">
-			Day to day I work on LLM applications, agentic workflows, retrieval (RAG) and MCP. Before that I spent years on
-			Kubernetes, CI/CD and cloud infrastructure, so I care about AI systems that are reliable, observable and cheap to
-			run. Based in {SITE.location}.
-		</p>
+		<p class="mt-8 max-w-3xl font-serif text-xl leading-snug font-medium text-balance sm:text-2xl">{SITE.tagline}</p>
+
+		<div class="text-muted mt-5 max-w-3xl space-y-4 leading-relaxed sm:text-lg">
+			<p>
+				I'm a Lead Engineer at <a href="https://www.bosch-softwaretechnologies.com/" class={inlineLink}>Bosch Global Software Technologies</a>
+				in {SITE.location}, working on Agentic AI, MCP, LLM applications and AI automation. I have 8+ years of experience
+				across DevOps, AI engineering and software integration.
+			</p>
+			<p>
+				I came to AI from DevOps and platform engineering. Years of running Kubernetes, CI/CD pipelines and cloud
+				infrastructure shape how I approach it: AI systems are software systems first, so they need the same discipline
+				around reliability, evaluation, observability and cost.
+			</p>
+			<p>
+				In the open I write <a href="/writing/" class={inlineLink}>long-form posts</a> and <a href="/notes/" class={inlineLink}>shorter notes</a>,
+				document what I build as <a href="/projects/" class={inlineLink}>engineering case studies</a>, and contribute CI/CD and
+				build-automation fixes <a href="/projects/#open-source" class={inlineLink}>upstream</a> to projects like vLLM's
+				production-stack, pandoc's Docker images and 389ds-server.
+			</p>
+		</div>
 
 		<ul class="no-print mt-6 flex flex-wrap gap-2">
-			<li>
-				<a href="https://github.com/Sozhan308" class={linkClass}><Icon name="github" size={16} /> GitHub</a>
-			</li>
-			<li>
-				<a href="https://www.linkedin.com/in/sozhan-natarajan/" class={linkClass}><Icon name="linkedin" size={16} /> LinkedIn</a>
-			</li>
+			{
+				heroSocials.map(({ label, href }) => (
+					<li>
+						<a href={href} class={linkClass} rel="me">
+							<Icon name={iconFor[label] ?? 'external'} size={16} /> {label}
+						</a>
+					</li>
+				))
+			}
 			<li>
 				<a href="/resume/" class={linkClass}><Icon name="resume" size={16} /> Resume</a>
 			</li>
@@ -69,15 +136,27 @@ const jsonLd = {
 		</ul>
 	</section>
 
-	<SectionHeading title="Selected projects" href="/projects/" linkLabel="All projects" />
-	<div class="mt-4 grid gap-4 sm:grid-cols-2">
-		{featured.map((project) => <ProjectCard project={project} />)}
+	<section class="mt-16" aria-labelledby="explore">
+		<div class="border-line flex flex-wrap items-end justify-between gap-2 border-b pb-3">
+			<div>
+				<p class="text-muted font-mono text-xs tracking-widest uppercase">Explore</p>
+				<h2 id="explore" class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Work &amp; writing</h2>
+			</div>
+			<p class="text-muted text-sm">Everything I build, write and share in the open.</p>
+		</div>
+		<ExploreGrid items={exploreItems} />
+	</section>
+
+	<div class="mt-14 grid gap-x-10 gap-y-10 lg:grid-cols-2">
+		<section aria-labelledby="latest-writing">
+			<SectionHeading title="Latest writing" href="/writing/" linkLabel="All writing" id="latest-writing" />
+			{writing.length > 0 ? <EntryList entries={writing.slice(0, 3)} /> : <p class="text-muted py-3">First posts are on the way.</p>}
+		</section>
+
+		<section aria-labelledby="latest-notes">
+			<SectionHeading title="Latest notes" href="/notes/" linkLabel="All notes" id="latest-notes" />
+			{notes.length > 0 ? <EntryList entries={notes.slice(0, 3)} /> : <p class="text-muted py-3">No notes yet.</p>}
+		</section>
 	</div>
-
-	<SectionHeading title="Writing" href="/writing/" linkLabel="All writing" />
-	{writing.length > 0 ? <EntryList entries={writing} /> : <p class="text-muted py-3">First posts are on the way.</p>}
-
-	<SectionHeading title="Notes" href="/notes/" linkLabel="All notes" />
-	{notes.length > 0 ? <EntryList entries={notes} /> : <p class="text-muted py-3">No notes yet.</p>}
 	<Chatbot />
 </BaseLayout>

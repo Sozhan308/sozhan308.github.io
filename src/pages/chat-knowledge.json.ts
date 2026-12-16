@@ -30,18 +30,20 @@ function profileChunks(): KnowledgeChunk[] {
 	return [
 		about(
 			'About',
-			`${SITE.name} is a ${SITE.role} at ${SITE.company}, based in ${SITE.location}. ${SITE.tagline}\nEducation: ${EDUCATION.map((e) => e.degree).join('; ')}.`,
+			`${SITE.name} is ${SITE.role} at ${SITE.company}, based in ${SITE.location}. ${SITE.tagline}\nEducation: ${EDUCATION.map((e) => e.degree).join('; ')}.`,
 		),
 		...EXPERIENCE.map((job) =>
 			about(
 				`Experience at ${job.company}`,
-				`${job.company} (${job.period}).\n${job.roles.map((r) => `${r.title}: ${r.summary}`).join('\n')}`,
+				`${job.company} (${job.period}).\n${job.roles
+					.map((r) => `${r.title}: ${r.summary}${r.highlights?.length ? `\n${r.highlights.map((h) => `- ${h}`).join('\n')}` : ''}`)
+					.join('\n')}`,
 			),
 		),
 		about('Skills', SKILLS.map(({ area, items }) => `${area}: ${join(items)}`).join('\n')),
 		about(
 			'Certifications',
-			CERTIFICATIONS.map((c) => `${c.name}, ${c.issuer}, ${c.year}`).join('\n'),
+			CERTIFICATIONS.map((c) => `${c.name}, ${c.issuer}${c.year ? `, ${c.year}` : ''}`).join('\n'),
 		),
 		about(
 			'Open source contributions',
@@ -88,13 +90,32 @@ export async function GET() {
 	];
 
 	const profile = [
-		`${SITE.name}: ${SITE.role} at ${SITE.company}, based in ${SITE.location}.`,
+		`${SITE.name}: ${SITE.role} at ${SITE.company}, based in ${SITE.location}. 8+ years of experience across DevOps, AI engineering and software integration.`,
+		'Focus: Agentic AI, Model Context Protocol (MCP), LLM applications and AI automation.',
+		'Highlights: 10+ production MCP servers serving 1,000+ daily active engineers; internal AI marketplace with 100+ agents, skills and plugins across 20+ teams; Agentic GitHub Actions workflows for PR reviews, release management and dependency updates.',
+		'Certifications: Certified Kubernetes Administrator (CKA), AWS Certified Developer – Associate.',
 		SITE.tagline,
 		`Site pages: Projects (${projects.map((e) => e.data.title).join('; ')}), Writing, Notes, About, Now, Uses.`,
 		`Contact: ${SITE.email}`,
 	].join('\n');
 
-	return new Response(JSON.stringify({ profile, chunks }), {
+	// Copy for exact list answers ("what has he written / built"), so titles never come from the model.
+	const catalog = {
+		projects: projects.map((p) => ({
+			title: p.data.title,
+			url: entryUrl(p),
+			description: p.data.summary,
+		})),
+		writing: written.map((e) => ({
+			title: e.data.title,
+			url: entryUrl(e),
+			description: e.data.description,
+			date: formatDate(e.data.pubDate),
+			kind: e.collection === 'notes' ? 'Note' : 'Post',
+		})),
+	};
+
+	return new Response(JSON.stringify({ profile, chunks, catalog }), {
 		headers: { 'Content-Type': 'application/json; charset=utf-8' },
 	});
 }

@@ -1,6 +1,6 @@
 # sozhan308.github.io
 
-Source for **<https://sozhan308.github.io>**, the portfolio and technical writing of Sozhan Natarajan, Senior Engineer (Gen AI) at Bosch. It covers agentic AI, LLM engineering and the platform and DevOps foundations underneath.
+Source for **<https://sozhan308.github.io>**, the portfolio and technical writing of Sozhan Natarajan, Lead Engineer, Agentic AI at Bosch. It covers agentic AI, LLM engineering and the platform and DevOps foundations underneath.
 
 The site is built with [Astro](https://astro.build), Tailwind CSS, Pagefind and Mermaid, and deployed to GitHub Pages by GitHub Actions.
 

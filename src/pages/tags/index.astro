@@ -1,13 +1,15 @@
 ---
+import PageHeader from '../../components/PageHeader.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getTagIndex } from '../../lib/content';
 
 const tags = await getTagIndex();
 ---
 
-<BaseLayout title="Tags" description="Browse projects, writing and notes by topic.">
-	<h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Tags</h1>
-	<p class="text-muted mt-3">Projects, writing and notes, grouped by topic.</p>
+<BaseLayout wide title="Tags" description="Browse projects, writing and notes by topic.">
+	<PageHeader eyebrow={`Tags · ${tags.size} topics`} title="Tags">
+		<p class="text-muted mt-3 max-w-2xl text-lg">Projects, writing and notes, grouped by topic.</p>
+	</PageHeader>
 	<ul class="mt-8 flex flex-wrap gap-2">
 		{
 			[...tags.entries()].map(([tag, entries]) => (

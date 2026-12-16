@@ -1,0 +1,21 @@
+---
+import ExploreCard from './ExploreCard.astro';
+
+interface Item {
+	eyebrow: string;
+	title: string;
+	description: string;
+	href: string;
+	linkLabel: string;
+}
+
+interface Props {
+	items: Item[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+	{items.map((item) => <ExploreCard {...item} />)}
+</div>

@@ -7,8 +7,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
 ---
 
 <header class="no-print border-line border-b">
-	<div class="mx-auto flex max-w-3xl flex-wrap items-center gap-x-6 gap-y-1 px-5 py-3">
-		<a href="/" class="mr-auto py-1 font-semibold tracking-tight">{SITE.name}</a>
+	<div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-1 px-5 py-3">
+		<a href="/" class="mr-auto py-1 font-serif text-lg font-semibold tracking-tight">{SITE.name}</a>
 		<div class="flex items-center gap-1 sm:order-last">
 			{import.meta.env.PROD && <pagefind-modal-trigger compact />}
 			<ThemeToggle />

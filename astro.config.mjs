@@ -64,6 +64,28 @@ export default defineConfig({
 		},
 		{
 			provider: fontProviders.local(),
+			name: 'Newsreader',
+			cssVariable: '--font-newsreader',
+			fallbacks: ['Georgia', 'serif'],
+			options: {
+				variants: [
+					{
+						src: ['./src/assets/fonts/newsreader-variable.woff2'],
+						weight: '200 800',
+						style: 'normal',
+						display: 'swap',
+					},
+					{
+						src: ['./src/assets/fonts/newsreader-italic-variable.woff2'],
+						weight: '200 800',
+						style: 'italic',
+						display: 'swap',
+					},
+				],
+			},
+		},
+		{
+			provider: fontProviders.local(),
 			name: 'JetBrains Mono',
 			cssVariable: '--font-jetbrains-mono',
 			fallbacks: ['ui-monospace', 'monospace'],

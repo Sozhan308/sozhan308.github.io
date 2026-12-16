@@ -52,7 +52,7 @@ There is no server, database or runtime. Everything is static files on GitHub Pa
 │   ├── lib/                  # content.ts (queries, slugs, drafts), feed.ts (RSS), og.ts (satori renderer), chat-knowledge.ts + chat-retrieval.ts (chatbot)
 │   ├── scripts/              # chatbot.ts (home-page WebLLM chat) and chat-worker.ts
 │   ├── styles/global.css     # Tailwind v4 + typography, theme tokens, prose/Mermaid/Pagefind styling
-│   └── assets/               # fonts (Inter, JetBrains Mono + OFL licences), profile photo
+│   └── assets/               # fonts (Newsreader, Inter, JetBrains Mono + OFL licences), profile photo
 ├── public/favicon.svg
 ├── scripts/                  # new-entry.mjs, check-links.mjs, scripts.test.mjs (node:test)
 ├── .github/workflows/deploy.yml, .github/dependabot.yml
@@ -72,7 +72,7 @@ There is no server, database or runtime. Everything is static files on GitHub Pa
 3. **Routing.** `getStaticPaths()` in each `[...slug].astro` builds one page per published entry. Draft filtering lives in a single place, `isPublished()` in `src/lib/content.ts`, so pages, feeds, tags, OG images and `llms.txt` all agree.
 4. **Assets.**
    - `astro:assets` converts images to WebP.
-   - The Fonts API self-hosts Inter (variable) and JetBrains Mono, and preloads Inter.
+   - The Fonts API self-hosts Newsreader (variable, normal + italic), Inter (variable) and JetBrains Mono, and preloads Newsreader and Inter.
 5. **Endpoints.**
    - `og/[...route].png.ts` renders an image for the default card and each entry. It uses [satori](https://github.com/vercel/satori) with the Inter `.woff` files and profile photo from the repo, then `sharp`, so it needs no network.
    - The RSS endpoints use `@astrojs/rss`.
@@ -88,7 +88,7 @@ There is no server, database or runtime. Everything is static files on GitHub Pa
   - An inline script in `BaseHead` sets `html[data-theme]` before first paint: the stored choice, otherwise the OS preference.
   - `ThemeToggle` flips the attribute and stores it in `localStorage`. Until the reader picks a theme, the site keeps following OS changes.
   - Tailwind's `dark:` variant, Expressive Code (`themeCssSelector`), Mermaid (`autoTheme`) and Pagefind (`--pf-*` variables) all key off the same attribute.
-- **Prose.** `@tailwindcss/typography`'s `--tw-prose-*` variables are overridden unlayered with the theme tokens, so `.prose` needs no `prose-invert`.
+- **Prose and headings.** `@tailwindcss/typography`'s `--tw-prose-*` variables are overridden unlayered with the theme tokens, so `.prose` needs no `prose-invert`. Prose, `h1`–`h4` and the hero use the Newsreader serif; UI, labels and code stay sans/mono. The palette is the warm paper/ink theme from [ADR-0010](adr/0010-warm-editorial-visual-refresh.md).
 - **Whitespace.** `compressHTML: true` restores HTML whitespace rules. Astro 7's default `'jsx'` mode drops the space between text and an element on the next line.
 
 ## JavaScript budget

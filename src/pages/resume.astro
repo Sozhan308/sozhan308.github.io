@@ -5,7 +5,7 @@ import { CERTIFICATIONS, CONTRIBUTIONS, EDUCATION, EXPERIENCE, SITE, SKILLS } fr
 
 const projects = (await getProjects()).filter((p) => p.data.featured);
 const site = Astro.site!;
-const h2 = 'border-line mt-8 mb-3 border-b pb-1 text-sm font-semibold tracking-widest uppercase';
+const h2 = 'border-line font-mono text-accent mt-8 mb-3 border-b pb-1 text-xs font-semibold tracking-widest uppercase';
 ---
 
 <BaseLayout title="Resume" description={`Resume of ${SITE.name}, ${SITE.role} at ${SITE.company}.`}>
@@ -13,10 +13,10 @@ const h2 = 'border-line mt-8 mb-3 border-b pb-1 text-sm font-semibold tracking-w
 		@media print {
 			@page {
 				size: A4;
-				margin: 14mm;
+				margin: 11mm;
 			}
 			html {
-				font-size: 12px;
+				font-size: 10.8px;
 			}
 			main#main {
 				padding: 0 !important;
@@ -28,6 +28,10 @@ const h2 = 'border-line mt-8 mb-3 border-b pb-1 text-sm font-semibold tracking-w
 			}
 			.resume section {
 				break-inside: avoid;
+			}
+			.resume section > h2 {
+				margin-top: 0.5rem;
+				margin-bottom: 0.3rem;
 			}
 		}
 	</style>
@@ -58,52 +62,71 @@ const h2 = 'border-line mt-8 mb-3 border-b pb-1 text-sm font-semibold tracking-w
 
 		<section>
 			<h2 class={h2}>Summary</h2>
-			<p class="leading-relaxed">
-				{SITE.tagline} I came to AI from DevOps and platform engineering (Kubernetes, CI/CD and cloud infrastructure), and
-				I focus on AI systems that are reliable, observable and cost-effective in production.
+			<p class="border-accent border-l-2 pl-4 leading-relaxed">
+				{SITE.tagline} I have 8+ years of experience in IT across DevOps, AI engineering and software integration. I
+				currently design and build production-ready AI applications focused on Agentic AI, Model Context Protocol (MCP)
+				and integrating AI capabilities into engineering workflows.
 			</p>
 		</section>
 
 		<section>
 			<h2 class={h2}>Experience</h2>
-			{
-				EXPERIENCE.map(({ company, period, roles }) => (
-					<div class="mb-4">
-						<div class="flex flex-wrap items-baseline justify-between gap-2">
-							<h3 class="font-semibold">{company}</h3>
-							<span class="text-muted text-sm">{period}</span>
+			<div class="space-y-7 print:space-y-3">
+				{
+					EXPERIENCE.map(({ company, period, roles }) => (
+						<div>
+							<div class="border-line flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b pb-1.5">
+								<h3 class="text-lg font-semibold tracking-tight">{company}</h3>
+								<span class="text-muted font-mono text-xs">{period}</span>
+							</div>
+							<div class="mt-3 space-y-4 print:mt-2 print:space-y-2">
+								{roles.map(({ title, summary, highlights }) => (
+									<div>
+										<p class="text-accent text-sm font-semibold tracking-wide">{title}</p>
+										<p class="text-muted mt-1 leading-relaxed">{summary}</p>
+										{highlights && highlights.length > 0 && (
+											<ul class="marker:text-accent mt-1.5 list-disc space-y-1 pl-4 leading-snug print:mt-1 print:space-y-0.5">
+												{highlights.map((highlight) => (
+													<li>{highlight}</li>
+												))}
+											</ul>
+										)}
+									</div>
+								))}
+							</div>
 						</div>
-						{roles.map(({ title, summary }) => (
-							<p class="mt-1.5 leading-relaxed">
-								<span class="font-medium">{title}.</span> {summary}
-							</p>
-						))}
-					</div>
-				))
-			}
+					))
+				}
+			</div>
 		</section>
 
 		<section>
 			<h2 class={h2}>Skills</h2>
-			<dl class="grid gap-x-4 gap-y-1.5 sm:grid-cols-[12rem_1fr]">
+			<dl class="divide-line border-line divide-y border-y text-sm">
 				{
 					SKILLS.map(({ area, items }) => (
-						<>
+						<div class="grid gap-x-6 gap-y-0.5 py-2 print:py-0.5 sm:grid-cols-[11rem_1fr]">
 							<dt class="font-medium">{area}</dt>
-							<dd class="text-muted">{items.join(', ')}</dd>
-						</>
+							<dd class="text-muted leading-relaxed">{items.join(', ')}</dd>
+						</div>
 					))
 				}
 			</dl>
 		</section>
 
 		<section>
-			<h2 class={h2}>Selected projects</h2>
-			<ul class="space-y-2">
+			<h2 class={h2}>Projects</h2>
+			<ul class="space-y-3.5 print:space-y-1">
 				{
 					projects.map((project) => (
 						<li>
-							<a href={new URL(entryUrl(project), site).toString()} class="font-medium">{project.data.title}</a><span class="text-muted">: {project.data.summary}</span>
+							<a
+								href={new URL(entryUrl(project), site).toString()}
+								class="hover:text-accent font-medium no-underline"
+							>
+								{project.data.title}
+							</a>
+							<p class="text-muted mt-0.5 text-sm leading-relaxed">{project.data.summary}</p>
 						</li>
 					))
 				}
@@ -112,23 +135,37 @@ const h2 = 'border-line mt-8 mb-3 border-b pb-1 text-sm font-semibold tracking-w
 
 		<section>
 			<h2 class={h2}>Open source</h2>
-			<p class="leading-relaxed">
+			<p class="text-muted text-sm leading-relaxed">
 				Merged upstream contributions, mostly CI/CD and build automation:
-				{CONTRIBUTIONS.map(({ repo }) => repo).join(', ')}.
 			</p>
-		</section>
-
-		<section>
-			<h2 class={h2}>Certifications and education</h2>
-			<ul class="space-y-1">
+			<ul class="mt-2 flex flex-wrap gap-1.5">
 				{
-					CERTIFICATIONS.map(({ name, issuer, year }) => (
+					CONTRIBUTIONS.map(({ label, url }) => (
 						<li>
-							{name}, {issuer}, {year}
+							<a
+								href={url}
+								class="border-line text-muted hover:border-accent hover:text-accent inline-block rounded-full border px-2.5 py-0.5 font-mono text-xs no-underline"
+							>
+								{label}
+							</a>
 						</li>
 					))
 				}
-				{EDUCATION.map(({ degree }) => <li>{degree}</li>)}
+			</ul>
+		</section>
+
+		<section>
+			<h2 class={h2}>Certifications &amp; education</h2>
+			<ul class="space-y-1.5 text-sm">
+				{
+					CERTIFICATIONS.map(({ name, issuer, year }) => (
+						<li class="flex flex-wrap items-baseline gap-x-2">
+							<span class="font-medium">{name}</span>
+							<span class="text-muted">{issuer}{year ? `, ${year}` : ''}</span>
+						</li>
+					))
+				}
+				{EDUCATION.map(({ degree }) => <li class="font-medium">{degree}</li>)}
 			</ul>
 		</section>
 	</div>

@@ -3,13 +3,18 @@ import BaseHead, { type Props as HeadProps } from '../components/BaseHead.astro'
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 
-type Props = HeadProps;
+type Props = HeadProps & {
+	/** Wider canvas for index pages and the home page; articles stay at a readable measure. */
+	wide?: boolean;
+};
+
+const { wide = false, ...headProps } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead {...Astro.props} />
+		<BaseHead {...headProps} />
 		<slot name="head" />
 	</head>
 	<body class="flex min-h-dvh flex-col">
@@ -20,7 +25,7 @@ type Props = HeadProps;
 			Skip to content
 		</a>
 		<Header />
-		<main id="main" class="mx-auto w-full max-w-3xl flex-1 px-5 py-10">
+		<main id="main" class:list={['mx-auto w-full flex-1 px-5 py-10 sm:py-12', wide ? 'max-w-5xl' : 'max-w-3xl']}>
 			<slot />
 		</main>
 		<Footer />

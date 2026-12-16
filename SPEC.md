@@ -41,7 +41,7 @@ These come from a review of top engineers' sites; see [docs/references.md](docs/
 
 | URL | Source | Purpose |
 |:--|:--|:--|
-| `/` | `src/pages/index.astro` | Hero (photo, role, positioning, links), 4 featured projects, latest 5 posts, latest 5 notes |
+| `/` | `src/pages/index.astro` | Narrative hero (photo, role, positioning, links), 6-card Explore grid with live counts (projects, writing, notes, open source, about, resume), latest 3 posts, latest 3 notes |
 | `/projects/` | `src/pages/projects/index.astro` | All case-study cards, plus open-source contributions (`#open-source`) |
 | `/projects/<slug>/` | `src/content/projects/<slug>.mdx` | Case study: status, links, Problem/Outcome/Stack summary, then the body |
 | `/writing/` | `src/pages/writing/index.astro` | Posts grouped by year, with descriptions |
@@ -102,12 +102,12 @@ The schemas live in [`src/content.config.ts`](src/content.config.ts). A content 
 
     | Element | Light | Dark |
     |:--|:--|:--|
-    | Text | 15.8:1 | 15.3:1 |
-    | Links | 6.5:1 | 8.0:1 |
-    | Muted text | 6.1:1 | 7.4:1 |
+    | Text | 16.5:1 | 15.2:1 |
+    | Links | 6.4:1 | 8.7:1 |
+    | Muted text | 6.8:1 | 7.2:1 |
 
 - **Responsiveness.** No horizontal page overflow at 360, 390, 768 or 1280 px. Wide diagrams scroll inside their own container.
-- **Privacy.** No cookies, analytics, embeds or third-party requests, except the optional on-device chatbot, which downloads its model from Hugging Face only after the reader presses "Start chat" ([ADR-0009](docs/adr/0009-on-device-chatbot-with-webllm.md)). Fonts (Inter, JetBrains Mono; OFL) are self-hosted.
+- **Privacy.** No cookies, analytics, embeds or third-party requests, except the optional on-device chatbot, which downloads its model from Hugging Face only after the reader presses "Start chat" ([ADR-0009](docs/adr/0009-on-device-chatbot-with-webllm.md)). Fonts (Newsreader, Inter, JetBrains Mono; OFL) are self-hosted.
 - **Reproducibility.**
   - Node is pinned in `.nvmrc` (24, which satisfies Astro's `>=22.23.4`) and dependencies by `package-lock.json`.
   - Builds need no network access and no secrets.
